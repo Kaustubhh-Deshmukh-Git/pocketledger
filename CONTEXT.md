@@ -59,6 +59,6 @@
 `Q3` (update this line when you finish a chunk)
 
 ## Decisions / deviations
-- (Q3) Embedded 5 screenshots (`login.png`, `register.png`, `dashboard.png`, `entries.png`, `budget.png`) in `README.md`; left optional `[CHECK]` for populated overspend & test-terminal screenshots.
+- (Q3) Embedded populated screenshots (`login.png`, `register.png`, `dashboard-overspend.png`, `dashboard-charts.png`, `entries.png`, `entries-pagination.png`, `budget.png`, `tests-passing.png`) in `README.md`; all `[CHECK]` markers removed.
 - (S1) Clarified `docs/sdd/02-ARCHITECTURE.md` (`requireAuth` before `validate`, added missing component/middleware filenames) and `docs/sdd/04-API.md` (UTC inclusive `from`/`to`, `PUT /api/entries/:id` omitted optional defaults, `Salary`/`Freelance` excluded from `PUT /api/budget`, summary edge cases and `month` regex).
 - (S0) Using non-SRV replica-set `mongodb://` URIs in local `server/.env` because Node `v24.15.0` reports `dns.getServers() === ['127.0.0.1']` on this machine, causing `querySrv ECONNREFUSED` for `mongodb+srv://`.

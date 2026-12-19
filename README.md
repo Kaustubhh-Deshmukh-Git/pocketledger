@@ -124,19 +124,23 @@ npm --prefix client test
 ### Register
 ![PocketLedger register page](docs/screenshots/register.png)
 
-### Dashboard
-![PocketLedger dashboard page](docs/screenshots/dashboard.png)
+### Dashboard (totals, budget usage & overspend alerts)
+![PocketLedger dashboard showing monthly and category overspend alerts](docs/screenshots/dashboard-overspend.png)
 
-### Entries
+### Dashboard (insights, category breakdown & 6-month trend)
+![PocketLedger insights, expenses by category, and 6-month trend chart](docs/screenshots/dashboard-charts.png)
+
+### Entries & filters
 ![PocketLedger entries page with filters](docs/screenshots/entries.png)
 
+### Entries pagination
+![PocketLedger entries table showing 23 entries and pagination](docs/screenshots/entries-pagination.png)
+
 ### Budget
-![PocketLedger budget page](docs/screenshots/budget.png)
+![PocketLedger budget page with overall and category limits](docs/screenshots/budget.png)
 
 ### Automated tests passing
 ![Vitest test results for server and client](docs/screenshots/tests-passing.png)
-
-> `[CHECK]` Optional: refresh the seeded dashboard (`http://localhost:5173`) and save `docs/screenshots/dashboard-overspend.png` (showing the overspend banner, amber/red progress bars, insights, and 6-month trend chart).
 
 ## AI development experience
 Development followed a spec-driven, chunk-by-chunk workflow:
