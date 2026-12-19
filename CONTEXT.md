@@ -1,0 +1,62 @@
+# CONTEXT.md - Living project state (read this FIRST every session)
+
+**Project:** PocketLedger - personal finance tracker (MERN)
+**Source of truth:** `docs/sdd/*` (spec) -> `PROMPTS.md` (order) -> this file (progress)
+**Stack:** React + Vite (JS), Express 4 (ESM), MongoDB/Mongoose 8, JWT + bcryptjs, Recharts, Vitest
+**Branching:** trunk-based. Commit and push to `main` after EVERY chunk.
+
+## Rules that never change
+1. Follow the spec's file names, folder layout, response envelope and status codes.
+2. JavaScript with ES modules. No TypeScript, no Redux, no external AI APIs.
+3. Response envelope: `{ success: true, data }` / `{ success: false, message, errors? }`.
+4. Every Entry/Budget query is scoped by the logged-in user.
+5. No secrets in git. `.env` stays local.
+6. After each chunk: verify, explain-back, tick the box, commit with the given message, push.
+
+## Progress
+
+### Part 0 - Setup
+- [ ] S0 - Bootstrap repository and GitHub
+- [ ] S1 - Code0 setup and first understanding pass
+
+### Part 1 - Backend
+- [ ] B1 - Server foundation
+- [ ] B2 - User model and JWT utilities
+- [ ] B3 - Auth endpoints
+- [ ] B4 - requireAuth middleware and /me
+- [ ] B5 - Entry model and CRUD
+- [ ] B6 - Entry list: filters, search, sort, pagination
+- [ ] B7 - Budget endpoints
+- [ ] B8 - Monthly summary
+- [ ] B9 - Security hardening
+- [ ] B10 - Test setup and auth tests
+- [ ] B11 - Entry tests
+- [ ] B12 - Budget and summary tests, review, tag v0.1.0
+
+### Part 2 - Frontend
+- [ ] F0 - Scaffold Vite React app
+- [ ] F1 - API client and AuthContext
+- [ ] F2 - Routing, protected routes, layout
+- [ ] F3 - Login and Register pages
+- [ ] F4 - Entries list with filters and pagination
+- [ ] F5 - Create, edit, delete entries
+- [ ] F6 - Dashboard
+- [ ] F7 - Budget page and overspend alerts
+- [ ] F8 - Loading, empty, error states, polish
+- [ ] F9 - Frontend tests, tag v0.2.0
+
+### Part 3 - Finish
+- [ ] Q1 - Integration QA and bug hunt
+- [ ] Q2 - Security review and fixes
+- [ ] Q3 - README, screenshots, Code0 section
+- [ ] Q4 - Final checks, tag v1.0.0, submit
+
+### Optional (only if ahead of schedule)
+- [ ] E1 - Rule-based insights
+- [ ] E2 - Deploy
+
+## Current chunk
+`S0` (update this line when you finish a chunk)
+
+## Decisions / deviations
+(write any change you make to the spec here, and update `docs/sdd/*` in the same commit)
