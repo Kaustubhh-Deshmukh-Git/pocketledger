@@ -133,7 +133,10 @@ npm --prefix client test
 ### Budget
 ![PocketLedger budget page](docs/screenshots/budget.png)
 
-> `[CHECK]` Optional: add populated `dashboard-overspend.png` (showing the overspend alert banner & charts with sample data) and `tests-passing.png` (terminal output of both test suites).
+### Automated tests passing
+![Vitest test results for server and client](docs/screenshots/tests-passing.png)
+
+> `[CHECK]` Optional: refresh the seeded dashboard (`http://localhost:5173`) and save `docs/screenshots/dashboard-overspend.png` (showing the overspend banner, amber/red progress bars, insights, and 6-month trend chart).
 
 ## AI development experience
 Development followed a spec-driven, chunk-by-chunk workflow:
