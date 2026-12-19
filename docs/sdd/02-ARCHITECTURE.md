@@ -21,14 +21,14 @@ pocketledger/
       middleware/requireAuth.js, validate.js, notFound.js, errorHandler.js, rateLimiters.js, rejectOperatorKeys.js
       routes/auth.routes.js, entry.routes.js, budget.routes.js, summary.routes.js
       controllers/auth.controller.js, entry.controller.js, budget.controller.js, summary.controller.js
-      services/entryQuery.service.js, summary.service.js
+      services/entryQuery.service.js, summary.service.js, insights.service.js
       utils/ApiError.js, asyncHandler.js, token.js
     tests/
   client/
     src/
       api/http.js, auth.api.js, entries.api.js, budget.api.js, summary.api.js
       context/AuthContext.jsx, ToastContext.jsx
-      components/ (Layout, Navbar, ProtectedRoute, PublicOnlyRoute, EntryForm, EntryTable, Filters, Pagination, SummaryCards, CategoryChart, TrendChart, RecentEntries, BudgetUsage, ConfirmDialog, Loader, EmptyState, ErrorState, ErrorBoundary)
+      components/ (Layout, Navbar, ProtectedRoute, PublicOnlyRoute, EntryForm, EntryTable, Filters, Pagination, SummaryCards, CategoryChart, TrendChart, RecentEntries, BudgetUsage, InsightsPanel, ConfirmDialog, Loader, EmptyState, ErrorState, ErrorBoundary)
       pages/ LoginPage, RegisterPage, DashboardPage, EntriesPage, BudgetPage, NotFoundPage
       utils/format.js, constants.js
   docs/sdd/  docs/screenshots/
@@ -37,10 +37,10 @@ pocketledger/
 ## Request flow
 ```
 React page -> api/*.js (axios, adds Bearer token)
-  -> Express app: helmet, cors, json(10kb), morgan
-  -> rate limiter (auth routes)
+  -> Express app: helmet, cors, json(10kb), rejectOperatorKeys, morgan (dev only)
+  -> rate limiter (authLimiter on /api/auth, apiLimiter on other /api/* routes)
   -> route -> requireAuth -> validate(rules) -> controller
-  -> service (pure logic) / Mongoose model (always filtered by req.user.id)
+  -> service (pure logic) / Mongoose model (controllers filter by req.user._id)
   -> { success, data } or errorHandler -> { success:false, message, errors? }
 ```
 

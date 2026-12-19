@@ -92,3 +92,11 @@ Keep this honest and specific. Add one entry per meaningful Code0 use (chunks ma
 - **What I verified myself:** Verified GitHub repo is `PUBLIC`, `HEAD` tracks only `.env.example` files, all 8 `README.md` image links are tracked, server tests pass (`7/7` files, `40/40`), client tests pass (`5/5` files, `12/12`), and `vite build` succeeds cleanly.
 - **What I changed or rejected:** Excluded `Screenshot (390).png` from git and replaced the generated `tests-passing.png` with the real IDE terminal capture (`Screenshot (391).png`) so all screenshots are authentic.
 - **Outcome:** Repository tagged `v1.0.0` and ready to submit by email (optional `E2` cloud deployment remains manual).
+
+### [11] Code0 architecture check and fact-check (Code0 session, 2026-12-19)
+- **Task:** Run an architecture and spec-vs-code understanding check in **CodeZero AI IDE (Code0)** without editing files.
+- **Prompt (short):** Read `CODE0.md`, `CONTEXT.md`, and `docs/sdd/02-ARCHITECTURE.md` through `04-API.md`; summarize React → MongoDB → React flow and flag any mismatches.
+- **What Code0 produced:** Request-flow summary plus 3 reported mismatches: `rate limiter (auth routes)` wording vs dual limiters (`authLimiter`/`apiLimiter`), `morgan` enabled only in `development`, and a warning that the summary service might not scope by user.
+- **What I verified myself:** Checked `server/src/app.js`, `server/src/controllers/entry.controller.js`, and `server/src/controllers/summary.controller.js` line by line.
+- **What I changed or rejected:** Accepted the 2 real doc ambiguities (dual rate limiters and `development`-only `morgan`) and updated `docs/sdd/02-ARCHITECTURE.md` (also adding `insights.service.js`, `InsightsPanel.jsx`, and `rejectOperatorKeys` middleware order). Rejected/corrected 3 Code0 inaccuracies: (1) `summary.service.js` is pure with no DB access and `loadSummary()` in `summary.controller.js` filters both `Entry` and `Budget` by `user: userId`; (2) `listEntries` is a controller (not a service), and controllers—not pure services—call Mongoose; (3) the `{ user: 1, date: -1 }` index speeds up queries rather than enforcing authorization, and `rejectOperatorKeys` runs before `morgan('dev')`.
+- **Outcome:** `02-ARCHITECTURE.md` now matches the actual implementation accurately.
