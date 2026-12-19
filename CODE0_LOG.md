@@ -76,3 +76,11 @@ Keep this honest and specific. Add one entry per meaningful Code0 use (chunks ma
 - **What I verified myself:** Ran `npm --prefix server test`: 6 test files passed, **34/34 tests passed** in 30.74s. Verified every `Entry.*` and `Budget.*` query scopes by `user: req.user._id`, zero secrets/bodies logged, and no mass assignment on updates.
 - **What I changed or rejected:** Review caught two minor improvements (`.lean()` returning `__v` on `listEntries` and `summary` entries, and `errorHandler` logging `req.originalUrl` instead of `req.path`). Fixed both in a dedicated `fix(server)` commit before tagging `v0.1.0`.
 - **Outcome:** Part 1 (Backend) complete and tagged `v0.1.0`.
+
+### [9] Security review and dependency audit (chunk Q2, 2026-12-19)
+- **Task:** Audit `server/`, `client/`, git history, and production dependency trees for leaked secrets, missing auth/scoping, injection risks, XSS sinks, and vulnerable packages.
+- **Prompt (short):** Run Q2 security checks across git history, source files, and `npm audit --omit=dev`.
+- **What the AI produced:** Verified only `.env.example` files are tracked, zero real secrets exist in git history, zero `dangerouslySetInnerHTML` usages exist, all Entry/Budget/Summary routes enforce `requireAuth` and `user: req.user._id`, `rejectOperatorKeys` blocks `$`/`.` keys, regex search is escaped, and `LoginPage` redirect target was hardened against backslash/`//` paths.
+- **What I verified myself:** Ran `git ls-files`, `git log -p` secret scan, `npm --prefix server audit --omit=dev` (2 critical transitive advisories on `mongodb` requiring breaking `mongoose@9`), and `npm --prefix client audit --omit=dev` (1 moderate, 1 high on `react-router` requiring breaking `react-router-dom@7`).
+- **What I changed or rejected:** Hardened `LoginPage.jsx` redirect target validation (`startsWith('/') && !startsWith('//') && !includes('\\')`). Rejected `npm audit fix --force` to avoid breaking pinned `mongoose@8` and `react-router-dom@6`; documented both advisories and JWT-in-`localStorage` tradeoff in `README.md`.
+- **Outcome:** No secrets committed, all auth/isolation controls verified, and accepted risks transparently documented.
