@@ -117,12 +117,23 @@ npm --prefix client test
 ```
 
 ## Screenshots
-> `[CHECK]` Capture and add screenshots to `docs/screenshots/` after running the manual QA checklist (`Q1`):
-- `docs/screenshots/login.png`
-- `docs/screenshots/dashboard-overspend.png`
-- `docs/screenshots/entries-filters.png`
-- `docs/screenshots/budget.png`
-- `docs/screenshots/tests-passing.png`
+
+### Login
+![PocketLedger login page](docs/screenshots/login.png)
+
+### Register
+![PocketLedger register page](docs/screenshots/register.png)
+
+### Dashboard
+![PocketLedger dashboard page](docs/screenshots/dashboard.png)
+
+### Entries
+![PocketLedger entries page with filters](docs/screenshots/entries.png)
+
+### Budget
+![PocketLedger budget page](docs/screenshots/budget.png)
+
+> `[CHECK]` Optional: add populated `dashboard-overspend.png` (showing the overspend alert banner & charts with sample data) and `tests-passing.png` (terminal output of both test suites).
 
 ## AI development experience
 Development followed a spec-driven, chunk-by-chunk workflow:
