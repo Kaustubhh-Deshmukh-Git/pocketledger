@@ -16,7 +16,7 @@
 ## Progress
 
 ### Part 0 - Setup
-- [ ] S0 - Bootstrap repository and GitHub
+- [x] S0 - Bootstrap repository and GitHub
 - [ ] S1 - Code0 setup and first understanding pass
 
 ### Part 1 - Backend
@@ -56,7 +56,7 @@
 - [ ] E2 - Deploy
 
 ## Current chunk
-`S0` (update this line when you finish a chunk)
+`S1` (update this line when you finish a chunk)
 
 ## Decisions / deviations
 (write any change you make to the spec here, and update `docs/sdd/*` in the same commit)
