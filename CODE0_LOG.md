@@ -36,3 +36,11 @@ Keep this honest and specific. Add one entry per meaningful Code0 use (chunks ma
 - **What I verified myself:** Verified JWT round-trip, tampered token rejection (`JsonWebTokenError`), email lowercasing, name trimming, `select: false`, `toJSON` redaction, and `matchesPassword` true/false (note: update with your own manual checks after review).
 - **What I changed or rejected:** Nothing rejected; clean alignment with `03-DATA-MODEL.md`.
 - **Outcome:** Auth primitives ready for `B3`.
+
+### [4] Auth register and login endpoints (chunk B3, 2026-12-19)
+- **Task:** Add `validate` middleware, `POST /api/auth/register`, and `POST /api/auth/login` mounted at `/api/auth`.
+- **Prompt (short):** Implement B3 per `docs/sdd/03-DATA-MODEL.md` and `04-API.md` without `/me`.
+- **What the AI produced:** `validate.js` throwing `ApiError(400, 'Validation failed', errors)`, `auth.routes.js` with email lowercasing (preserving Gmail dots) and password complexity rules, `auth.controller.js` handling `409` duplicate email and identical `401` messages for unknown email / wrong password, mounted in `app.js`.
+- **What I verified myself:** Verified all 5 B3 cases against `pocketledger_test`: 201 register (normalized email, token, no password), 409 duplicate, 400 validation `errors[]`, 200 login, identical 401 messages, and `$2` bcrypt hash in DB (note: update with your own manual checks after review).
+- **What I changed or rejected:** Used `.toLowerCase()` instead of `normalizeEmail()` so Gmail dots aren't silently stripped.
+- **Outcome:** Registration and login work end to end; ready for `B4`.

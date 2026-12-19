@@ -22,7 +22,7 @@
 ### Part 1 - Backend
 - [x] B1 - Server foundation
 - [x] B2 - User model and JWT utilities
-- [ ] B3 - Auth endpoints
+- [x] B3 - Auth endpoints
 - [ ] B4 - requireAuth middleware and /me
 - [ ] B5 - Entry model and CRUD
 - [ ] B6 - Entry list: filters, search, sort, pagination
@@ -56,7 +56,7 @@
 - [ ] E2 - Deploy
 
 ## Current chunk
-`B3` (update this line when you finish a chunk)
+`B4` (update this line when you finish a chunk)
 
 ## Decisions / deviations
 - (S1) Clarified `docs/sdd/02-ARCHITECTURE.md` (`requireAuth` before `validate`, added missing component/middleware filenames) and `docs/sdd/04-API.md` (UTC inclusive `from`/`to`, `PUT /api/entries/:id` omitted optional defaults, `Salary`/`Freelance` excluded from `PUT /api/budget`, summary edge cases and `month` regex).
