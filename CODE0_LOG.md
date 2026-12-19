@@ -100,3 +100,11 @@ Keep this honest and specific. Add one entry per meaningful Code0 use (chunks ma
 - **What I verified myself:** Checked `server/src/app.js`, `server/src/controllers/entry.controller.js`, and `server/src/controllers/summary.controller.js` line by line.
 - **What I changed or rejected:** Accepted the 2 real doc ambiguities (dual rate limiters and `development`-only `morgan`) and updated `docs/sdd/02-ARCHITECTURE.md` (also adding `insights.service.js`, `InsightsPanel.jsx`, and `rejectOperatorKeys` middleware order). Rejected/corrected 3 Code0 inaccuracies: (1) `summary.service.js` is pure with no DB access and `loadSummary()` in `summary.controller.js` filters both `Entry` and `Budget` by `user: userId`; (2) `listEntries` is a controller (not a service), and controllers—not pure services—call Mongoose; (3) the `{ user: 1, date: -1 }` index speeds up queries rather than enforcing authorization, and `rejectOperatorKeys` runs before `morgan('dev')`.
 - **Outcome:** `02-ARCHITECTURE.md` now matches the actual implementation accurately.
+
+### [12] Code0 PR Reviewer pass and false-positive check (Code0 session, 2026-12-19)
+- **Task:** Run Code0 in PR Reviewer role across `server/src/` and `client/src/` (read-only).
+- **Prompt (short):** Review `server/src/` and `client/src/` for bugs, missing validation, unscoped DB queries, accessibility gaps, or dead code; report by severity.
+- **What Code0 produced:** Verdict "Ready to merge" with zero blockers; corrected its earlier `summary` user-scoping concern; re-noted `morgan`/rate-limiter doc wording; flagged negative `remaining` display (`"-₹500"`) in `BudgetUsage` and `Prev`/`Next`-only pagination.
+- **What I verified myself:** Checked `client/src/components/BudgetUsage.jsx:28-42` and `client/src/components/Pagination.jsx`.
+- **What I changed or rejected:** Rejected the `BudgetUsage` negative-display finding as a false positive (`Math.abs(budget.remaining)` is already used, producing `"You are over your monthly budget by ₹3,650"`). Accepted the `morgan`/rate-limiter doc note as already resolved in commit `f7ce39f`. Deferred the pagination page-jump input as a low-priority nit to stay within spec.
+- **Outcome:** Confirmed zero blocker bugs; ready for Security Reviewer pass.
