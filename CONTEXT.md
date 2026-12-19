@@ -37,7 +37,7 @@
 - [x] F0 - Scaffold Vite React app
 - [x] F1 - API client and AuthContext
 - [x] F2 - Routing, protected routes, layout
-- [ ] F3 - Login and Register pages
+- [x] F3 - Login and Register pages
 - [ ] F4 - Entries list with filters and pagination
 - [ ] F5 - Create, edit, delete entries
 - [ ] F6 - Dashboard
@@ -56,7 +56,7 @@
 - [ ] E2 - Deploy
 
 ## Current chunk
-`F3` (update this line when you finish a chunk)
+`F4` (update this line when you finish a chunk)
 
 ## Decisions / deviations
 - (S1) Clarified `docs/sdd/02-ARCHITECTURE.md` (`requireAuth` before `validate`, added missing component/middleware filenames) and `docs/sdd/04-API.md` (UTC inclusive `from`/`to`, `PUT /api/entries/:id` omitted optional defaults, `Salary`/`Freelance` excluded from `PUT /api/budget`, summary edge cases and `month` regex).
