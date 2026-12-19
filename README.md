@@ -146,6 +146,15 @@ npm --prefix client test
 ### Automated tests passing
 ![Vitest test results for server and client](docs/screenshots/tests-passing.png)
 
+### Code0 — Code Graph (dependency & blast-radius view)
+![CodeZero Code Graph for PocketLedger server and client](docs/screenshots/code0-graph.png)
+
+### Code0 — Visual Git Tree
+![CodeZero Visual Git Tree showing main and release tags](docs/screenshots/code0-git-graph.png)
+
+### Code0 — Security Reviewer session
+![CodeZero Security Reviewer pass on PocketLedger](docs/screenshots/code0-security-review.png)
+
 ## AI development experience
 Development followed a spec-driven, chunk-by-chunk workflow:
 1. Locked the specification first in `docs/sdd/00-INDEX.md` through `08-CODE0-USAGE.md`.
