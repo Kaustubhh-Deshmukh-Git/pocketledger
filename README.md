@@ -62,7 +62,7 @@ pocketledger/
       pages/        (Login, Register, Dashboard, Entries, Budget, NotFound)
       styles/       (global.css)
       utils/        (constants.js, format.js, validators.js, getErrorMessage.js)
-      __tests__/    (5 test files)
+      __tests__/    (7 test files)
   docs/
     sdd/            (00-INDEX through 08-CODE0-USAGE)
     screenshots/
@@ -168,6 +168,7 @@ Development followed a spec-driven, chunk-by-chunk workflow:
 3. **Code0 Architecture Check (`[11]`):** Code0 caught 2 real doc ambiguities in `02-ARCHITECTURE.md` (`morgan` dev-only and dual rate limiters), which were updated. Rejected 3 Code0 inaccuracies (false alarm on `summary` user scoping, mislabeling `listEntries` as a service, and saying indexes enforce authorization).
 4. **Code0 PR Reviewer pass (`[12]`):** Verdict "Ready to merge" with zero blockers. Rejected its `BudgetUsage` negative-display finding (`"-₹500"`) after verifying `BudgetUsage.jsx:28` already uses `Math.abs(budget.remaining)`.
 5. **Code0 Security Reviewer pass (`[13]`):** Added startup validation in `server/src/config/env.js` rejecting wildcard `CLIENT_URL=*` and requiring an explicit `http(s)` origin in production. Verified `helmet()` v9 already sends a default `Content-Security-Policy` header (correcting that finding) and documented accepted stateless-JWT / `localStorage` trade-offs below.
+6. **Code0 Planned Mode Test Writer (`[14]`):** Code0 drafted `BudgetUsage.test.jsx` and `Filters.test.jsx` on branch `code0/budget-usage-filters-tests` (initial run had 6/19 failures due to missing `hasBudget: true`, invalid ARIA roles, `selectOption` typo, and fake-timer deadlocks). Fixed all 8 issues in the tests without touching app code; `19/19` client tests now pass.
 
 ## Testing
 Run both suites:
@@ -185,12 +186,14 @@ Latest verified test results:
   - `summary.test.js` (3): empty month zeros + 6 trend items, fixed-fixture totals/category breakdown/overspend math, invalid month `400`
   - `summaryService.test.js` (5): pure UTC `monthRange`, `shiftMonth`, `computeTotals`, `groupExpensesByCategory`, `buildTrend`, `computeBudgetUsage`, `buildSummary`
   - `insights.test.js` (6): pure `buildInsights` rules (empty, overspend, ≥ 80% warning, ≥ 20% savings, steady state) plus `GET /api/summary/insights` auth & validation
-- **Client (`client/`):** `5` test files passed, **`12` passed (`12` total)**
+- **Client (`client/`):** `7` test files passed, **`19` passed (`19` total)**
   - `utils.test.js` (3): INR formatting, UTC dates/months, auth validators
   - `ProtectedRoute.test.jsx` (2): redirect when logged out, render when logged in
   - `LoginPage.test.jsx` (3): validation errors, server error display, trimmed login submit & redirect
   - `EntryForm.test.jsx` (2): invalid amount blocked, valid submission payload
   - `InsightsPanel.test.jsx` (2): empty render and `warning`/`info`/`good` insight labels
+  - `BudgetUsage.test.jsx` (4): no-budget link, ≥ 80% warning bar, overspent alert without minus sign, category badges (drafted in Code0 Planned Mode, fixed & verified)
+  - `Filters.test.jsx` (3): Kind/Category `onChange`, 400 ms search debounce boundary (`399ms`/`+1ms`), Reset button (drafted in Code0 Planned Mode, fixed & verified)
 
 ## Known limitations
 From [`docs/sdd/01-REQUIREMENTS.md`](docs/sdd/01-REQUIREMENTS.md) and `Q2`:
