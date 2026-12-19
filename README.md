@@ -2,6 +2,10 @@
 
 People often see their bank balance drop without knowing where the money went, and only notice they overspent after the month ends. **PocketLedger** is a MERN personal finance tracker where users record income and expenses, set an overall monthly budget with optional per-category limits, and monitor totals, category breakdowns, a 6-month trend, and overspend warnings from one dashboard.
 
+## Live demo
+- **App (Vercel):** https://pocketledger-alpha-six.vercel.app
+- **API health (Railway):** https://pocketledger-api-production-a21b0121.up.railway.app/api/health
+
 ## Features
 - **Authentication:** Register, log in, log out, and restore sessions via `GET /api/auth/me` using bcrypt-hashed passwords (cost 10) and 7-day JWTs.
 - **Entries CRUD:** Create, view, edit, and delete income/expense entries (`title`, `amount`, `kind`, `category`, `method`, `date`, `note`) with strict per-user isolation (another user's entry returns `404`).

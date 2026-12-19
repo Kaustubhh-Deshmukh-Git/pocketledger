@@ -53,10 +53,10 @@
 
 ### Optional (only if ahead of schedule)
 - [x] E1 - Rule-based insights
-- [ ] E2 - Deploy
+- [x] E2 - Deploy
 
 ## Current chunk
-`Complete (v1.0.0)` (optional `E2` deploy left manual)
+`Complete (v1.0.0 + E2 deployed)`
 
 ## Decisions / deviations
 - (Q3) Embedded populated screenshots (`login.png`, `register.png`, `dashboard-overspend.png`, `dashboard-charts.png`, `entries.png`, `entries-pagination.png`, `budget.png`, `tests-passing.png`) in `README.md`; all `[CHECK]` markers removed.
