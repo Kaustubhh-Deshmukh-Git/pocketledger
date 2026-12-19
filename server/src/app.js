@@ -7,14 +7,21 @@ import authRoutes from './routes/auth.routes.js';
 import entryRoutes from './routes/entry.routes.js';
 import budgetRoutes from './routes/budget.routes.js';
 import summaryRoutes from './routes/summary.routes.js';
+import { authLimiter, apiLimiter } from './middleware/rateLimiters.js';
+import { rejectOperatorKeys } from './middleware/rejectOperatorKeys.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
 
+if (config.trustProxy) {
+  app.set('trust proxy', config.trustProxy);
+}
+
 app.use(helmet());
 app.use(cors({ origin: config.clientUrl }));
 app.use(express.json({ limit: '10kb' }));
+app.use(rejectOperatorKeys);
 
 if (config.nodeEnv === 'development') {
   app.use(morgan('dev'));
@@ -30,10 +37,10 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-app.use('/api/auth', authRoutes);
-app.use('/api/entries', entryRoutes);
-app.use('/api/budget', budgetRoutes);
-app.use('/api/summary', summaryRoutes);
+app.use('/api/auth', authLimiter, authRoutes);
+app.use('/api/entries', apiLimiter, entryRoutes);
+app.use('/api/budget', apiLimiter, budgetRoutes);
+app.use('/api/summary', apiLimiter, summaryRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

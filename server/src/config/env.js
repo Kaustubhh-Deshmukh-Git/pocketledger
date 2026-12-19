@@ -18,6 +18,13 @@ if (nodeEnv !== 'test') {
   }
 }
 
+function parseTrustProxy(value) {
+  if (!value || value === 'false') return false;
+  if (value === 'true') return true;
+  const num = Number(value);
+  return Number.isInteger(num) && num >= 0 ? num : value;
+}
+
 const config = Object.freeze({
   port: Number(process.env.PORT) || 5000,
   nodeEnv,
@@ -25,6 +32,7 @@ const config = Object.freeze({
   jwtSecret,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
 });
 
 export default config;
