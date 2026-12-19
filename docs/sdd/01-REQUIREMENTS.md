@@ -41,5 +41,5 @@ OpenAI or any LLM calls, PDF export, Redux, profile page, password reset, email 
 ## Known limitations to document in the README
 - Money is stored as a JS Number with 2 decimals (not integer paise).
 - Dates are treated as UTC.
-- JWT is kept in `localStorage` (XSS risk; mitigated by no `dangerouslySetInnerHTML`).
-- No refresh tokens, no password reset.
+- JWT is stored in an `HttpOnly` cookie (`pl_token`, `SameSite=None; Secure` in production for cross-site Vercel -> Railway deployments; browsers that block third-party cookies across separate origins may require a shared custom domain).
+- No refresh tokens, no server-side revocation list, no password reset.

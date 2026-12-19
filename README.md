@@ -7,13 +7,13 @@ People often see their bank balance drop without knowing where the money went, a
 - **API health (Railway):** https://pocketledger-api-production-a21b0121.up.railway.app/api/health
 
 ## Features
-- **Authentication:** Register, log in, log out, and restore sessions via `GET /api/auth/me` using bcrypt-hashed passwords (cost 10) and 7-day JWTs.
+- **Authentication:** Register, log in, log out (`POST /api/auth/logout`), and restore sessions via `GET /api/auth/me` using bcrypt-hashed passwords (cost 10) and 7-day JWTs delivered via `HttpOnly` cookie (`pl_token`, no `localStorage`). API callers may also pass `Authorization: Bearer <token>`.
 - **Entries CRUD:** Create, view, edit, and delete income/expense entries (`title`, `amount`, `kind`, `category`, `method`, `date`, `note`) with strict per-user isolation (another user's entry returns `404`).
-- **Filtering, search, sorting & pagination:** Filter entries by kind, category, inclusive UTC date range (`from`/`to`), regex-safe case-insensitive search (`q` with 400 ms client debounce), sort (`newest`, `oldest`, `high`, `low`), and paginate (`limit` up to 50).
+- **Filtering, search, sorting, pagination & CSV export:** Filter entries by kind, category, inclusive UTC date range (`from`/`to`), regex-safe case-insensitive search (`q` with 400 ms client debounce), sort (`newest`, `oldest`, `high`, `low`), paginate (`limit` up to 50) with direct page-number jump input, and export the displayed entries as CSV (`pocketledger-entries.csv`) with spreadsheet formula-injection neutralization.
 - **Budgets & overspend alerts:** Configure one monthly budget and optional per-category expense limits (excluding `Salary` and `Freelance`, no duplicates). Dashboard shows progress bars, amber warnings at ≥ 80%, and red overspend alerts when spent exceeds the limit.
 - **Monthly dashboard:** Month picker (`YYYY-MM`), Income/Expense/Savings summary cards, expense-by-category chart and breakdown, 6-month income-vs-expense trend chart, and 5 most recent entries.
 - **Rule-based spending insights:** `GET /api/summary/insights?month=YYYY-MM` generates deterministic `warning`, `info`, and `good` messages (monthly/category overspend, ≥ 80% usage, top category > 40%, negative savings, ≥ 20% savings rate, or empty-month prompt) with no external AI calls.
-- **Security & error handling:** `helmet`, CORS restricted to `CLIENT_URL`, `10kb` JSON limit, auth/API rate limiters (skipped in `test`), recursive `$`/`.` operator-key rejection, consistent `{ success, data }` / `{ success, message, errors? }` envelope, `ErrorBoundary`, and consistent loading/empty/error states with Retry.
+- **Security & error handling:** `helmet` (with default CSP), CORS restricted to validated `CLIENT_URL` (`credentials: true`), `HttpOnly` cookie auth, `10kb` JSON limit, auth/API rate limiters (skipped in `test`), recursive `$`/`.` operator-key rejection, production 500 log redaction with correlation `ref` ID, consistent `{ success, data }` / `{ success, message, errors? }` envelope, `ErrorBoundary`, and consistent loading/empty/error states with Retry.
 
 ## Tech stack
 - **Frontend (`client/`):** React 18, Vite 6 (JavaScript, ESM), React Router DOM 6, Axios, Recharts 2, plain CSS
@@ -178,15 +178,16 @@ npm --prefix client test
 ```
 
 Latest verified test results:
-- **Server (`server/`):** `7` test files passed, **`40` passed (`40` total)**
-  - `auth.test.js` (9): register, duplicate email `409`, weak password/invalid email `400`, login, identical `401` messages, `/me` missing/valid/tampered token
+- **Server (`server/`):** `8` test files passed, **`42` passed (`42` total)**
+  - `auth.test.js` (10): register, duplicate email `409`, weak password/invalid email `400`, login, identical `401` messages, `/me` missing/valid/tampered token, `HttpOnly` cookie auth + logout clearing
   - `entries.test.js` (9): create, validation (`amount: 0`, bad category), unauthenticated `401`, get/update/delete own, bad id `400`, cross-user `404` isolation, list filters, regex-safe search, inclusive date range, sorting, pagination, bad limit & `$`-key `400`
   - `entryQuery.test.js` (4): pure `buildEntryQuery` and `escapeRegex` unit tests
   - `budget.test.js` (4): default shape without doc creation, upsert same document, duplicate/income category/negative validation, cross-user isolation
   - `summary.test.js` (3): empty month zeros + 6 trend items, fixed-fixture totals/category breakdown/overspend math, invalid month `400`
   - `summaryService.test.js` (5): pure UTC `monthRange`, `shiftMonth`, `computeTotals`, `groupExpensesByCategory`, `buildTrend`, `computeBudgetUsage`, `buildSummary`
   - `insights.test.js` (6): pure `buildInsights` rules (empty, overspend, ≥ 80% warning, ≥ 20% savings, steady state) plus `GET /api/summary/insights` auth & validation
-- **Client (`client/`):** `7` test files passed, **`19` passed (`19` total)**
+  - `errorHandler.test.js` (1): production 500 error-log redaction with correlation `ref` ID
+- **Client (`client/`):** `9` test files passed, **`24` passed (`24` total)**
   - `utils.test.js` (3): INR formatting, UTC dates/months, auth validators
   - `ProtectedRoute.test.jsx` (2): redirect when logged out, render when logged in
   - `LoginPage.test.jsx` (3): validation errors, server error display, trimmed login submit & redirect
@@ -194,13 +195,15 @@ Latest verified test results:
   - `InsightsPanel.test.jsx` (2): empty render and `warning`/`info`/`good` insight labels
   - `BudgetUsage.test.jsx` (4): no-budget link, ≥ 80% warning bar, overspent alert without minus sign, category badges (drafted in Code0 Planned Mode, fixed & verified)
   - `Filters.test.jsx` (3): Kind/Category `onChange`, 400 ms search debounce boundary (`399ms`/`+1ms`), Reset button (drafted in Code0 Planned Mode, fixed & verified)
+  - `exportCsv.test.js` (3): quoting, newlines, empty list, CSV formula-injection neutralization
+  - `Pagination.test.jsx` (2): single-page hidden input, valid jump submit, out-of-range reset
 
 ## Known limitations
 From [`docs/sdd/01-REQUIREMENTS.md`](docs/sdd/01-REQUIREMENTS.md) and `Q2`:
 - Money is stored as a JavaScript `Number` rounded to 2 decimals (not integer paise).
 - Dates are treated as UTC (`YYYY-MM-DD` bounds and `YYYY-MM` summaries).
-- JWT is stored in `localStorage` under `pl_token` (carries XSS risk; mitigated by having zero `dangerouslySetInnerHTML` usages).
-- No refresh tokens, password reset, email verification, multi-currency (INR only), recurring entries, or file uploads.
+- JWT auth uses an `HttpOnly` cookie (`pl_token`, `SameSite=None; Secure` in production for cross-site Vercel → Railway requests); browsers that strictly block third-party cookies across separate origins may require hosting both under a shared custom domain.
+- No refresh tokens, server-side revocation list, password reset, email verification, multi-currency (INR only), recurring entries, or file uploads.
 - Production `npm audit --omit=dev` flags transitive advisories requiring breaking major upgrades that are intentionally not forced:
   - `server/`: `mongodb` driver advisories under pinned `mongoose@8` (`npm audit fix --force` jumps to `mongoose@9`).
   - `client/`: `react-router` advisories under `react-router-dom@6` (`npm audit fix --force` jumps to `react-router-dom@7`; PocketLedger is a client-only SPA with no SSR hydration, and `LoginPage` redirect paths are validated to single-slash relative paths).

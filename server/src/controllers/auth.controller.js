@@ -1,5 +1,6 @@
 import { User } from '../models/User.js';
 import { ApiError } from '../utils/ApiError.js';
+import { clearAuthCookie, setAuthCookie } from '../utils/cookies.js';
 import { signToken } from '../utils/token.js';
 
 export async function register(req, res) {
@@ -12,6 +13,7 @@ export async function register(req, res) {
 
   const user = await User.create({ name, email, password });
   const token = signToken(user._id);
+  setAuthCookie(res, token);
 
   res.status(201).json({
     success: true,
@@ -29,10 +31,19 @@ export async function login(req, res) {
   }
 
   const token = signToken(user._id);
+  setAuthCookie(res, token);
 
   res.status(200).json({
     success: true,
     data: { user, token },
+  });
+}
+
+export async function logout(_req, res) {
+  clearAuthCookie(res);
+  res.status(200).json({
+    success: true,
+    data: { ok: true },
   });
 }
 

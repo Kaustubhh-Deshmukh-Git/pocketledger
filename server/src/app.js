@@ -19,7 +19,7 @@ if (config.trustProxy) {
 }
 
 app.use(helmet());
-app.use(cors({ origin: config.clientUrl }));
+app.use(cors({ origin: config.clientUrl, credentials: true }));
 app.use(express.json({ limit: '10kb' }));
 app.use(rejectOperatorKeys);
 

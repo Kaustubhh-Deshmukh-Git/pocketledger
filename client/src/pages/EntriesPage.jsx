@@ -9,6 +9,7 @@ import Filters from '../components/Filters.jsx';
 import Loader from '../components/Loader.jsx';
 import Pagination from '../components/Pagination.jsx';
 import { useToast } from '../context/ToastContext.jsx';
+import { downloadCsv, entriesToCsv } from '../utils/exportCsv.js';
 import { getErrorMessage } from '../utils/getErrorMessage.js';
 
 const DEFAULT_FILTERS = {
@@ -107,13 +108,29 @@ export default function EntriesPage() {
     }
   }
 
+  function handleExportCsv() {
+    if (data.items.length === 0) return;
+    downloadCsv(entriesToCsv(data.items), 'pocketledger-entries.csv');
+    showToast('Entries exported as CSV', 'success');
+  }
+
   return (
     <div>
       <div className="page-header">
         <h1>Entries</h1>
-        <button type="button" className="btn btn-primary" onClick={openCreate}>
-          Add entry
-        </button>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            disabled={loading || Boolean(error) || data.items.length === 0}
+            onClick={handleExportCsv}
+          >
+            Export CSV
+          </button>
+          <button type="button" className="btn btn-primary" onClick={openCreate}>
+            Add entry
+          </button>
+        </div>
       </div>
 
       <Filters filters={filters} onChange={handleFilterChange} onReset={handleReset} />

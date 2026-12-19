@@ -1,33 +1,22 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { getMeRequest, loginRequest, registerRequest } from '../api/auth.api.js';
-import { TOKEN_KEY } from '../api/http.js';
+import { getMeRequest, loginRequest, logoutRequest, registerRequest } from '../api/auth.api.js';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY));
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem(TOKEN_KEY)));
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
-    const storedToken = localStorage.getItem(TOKEN_KEY);
-
-    if (!storedToken) {
-      setLoading(false);
-      return undefined;
-    }
 
     getMeRequest()
       .then((data) => {
         if (!active) return;
         setUser(data.user);
-        setToken(storedToken);
       })
       .catch(() => {
         if (!active) return;
-        localStorage.removeItem(TOKEN_KEY);
-        setToken(null);
         setUser(null);
       })
       .finally(() => {
@@ -39,38 +28,30 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const persistSession = useCallback((nextUser, nextToken) => {
-    localStorage.setItem(TOKEN_KEY, nextToken);
-    setToken(nextToken);
-    setUser(nextUser);
+  const login = useCallback(async (credentials) => {
+    const data = await loginRequest(credentials);
+    setUser(data.user);
+    return data.user;
   }, []);
 
-  const login = useCallback(
-    async (credentials) => {
-      const data = await loginRequest(credentials);
-      persistSession(data.user, data.token);
-      return data.user;
-    },
-    [persistSession]
-  );
+  const register = useCallback(async (details) => {
+    const data = await registerRequest(details);
+    setUser(data.user);
+    return data.user;
+  }, []);
 
-  const register = useCallback(
-    async (details) => {
-      const data = await registerRequest(details);
-      persistSession(data.user, data.token);
-      return data.user;
-    },
-    [persistSession]
-  );
-
-  const logout = useCallback(() => {
-    localStorage.removeItem(TOKEN_KEY);
-    setToken(null);
-    setUser(null);
+  const logout = useCallback(async () => {
+    try {
+      await logoutRequest();
+    } catch {
+      // Clear local session state even if the logout request fails offline.
+    } finally {
+      setUser(null);
+    }
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, token, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

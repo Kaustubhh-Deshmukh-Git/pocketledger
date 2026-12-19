@@ -1,6 +1,6 @@
 # 04 - API contract
 
-Base path `/api`. JSON only. All routes except `/api/health`, `/api/auth/register`, `/api/auth/login` require `Authorization: Bearer <token>`.
+Base path `/api`. JSON only. All routes except `/api/health`, `/api/auth/register`, `/api/auth/login`, `/api/auth/logout` accept either the `HttpOnly` `pl_token` cookie or `Authorization: Bearer <token>`.
 
 ## Envelope
 Success: `{ "success": true, "data": ... }`
@@ -26,6 +26,7 @@ Error: `{ "success": false, "message": "Human readable", "errors": [{ "field": "
 | `POST /api/auth/register` | `name, email, password` | `201 { user, token }` | 400 validation, 409 email exists |
 | `POST /api/auth/login` | `email, password` | `200 { user, token }` | 400 validation, 401 "Invalid email or password" (same text for unknown email and wrong password) |
 | `GET /api/auth/me` | - | `200 { user }` | 401 |
+| `POST /api/auth/logout` | - | `200 { ok: true }` (clears `pl_token` cookie) | - |
 
 Rules: name 2-50 chars; email valid (normalized to lowercase); password min 8 chars with at least one letter and one number.
 Token payload `{ sub: <userId> }`, expiry from `JWT_EXPIRES_IN` (7d).

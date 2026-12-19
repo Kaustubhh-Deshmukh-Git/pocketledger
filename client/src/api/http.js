@@ -1,17 +1,8 @@
 import axios from 'axios';
 
-export const TOKEN_KEY = 'pl_token';
-
 const http = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api',
-});
-
-http.interceptors.request.use((config) => {
-  const token = localStorage.getItem(TOKEN_KEY);
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
+  withCredentials: true,
 });
 
 http.interceptors.response.use(
@@ -19,10 +10,10 @@ http.interceptors.response.use(
   (error) => {
     const status = error?.response?.status;
     const url = error?.config?.url || '';
-    const isAuthAttempt = url.includes('/auth/login') || url.includes('/auth/register');
+    const isAuthCheck =
+      url.includes('/auth/login') || url.includes('/auth/register') || url.includes('/auth/me');
 
-    if (status === 401 && !isAuthAttempt) {
-      localStorage.removeItem(TOKEN_KEY);
+    if (status === 401 && !isAuthCheck) {
       if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
         window.location.assign('/login');
       }

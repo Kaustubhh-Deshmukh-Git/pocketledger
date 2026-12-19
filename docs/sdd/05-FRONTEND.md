@@ -10,10 +10,10 @@
 | `*` | NotFoundPage | public |
 
 ## State
-- `AuthContext`: `{ user, token, loading, login, register, logout }`. Token stored in `localStorage` key `pl_token`. On app start, if a token exists call `GET /auth/me`; on failure clear it.
+- `AuthContext`: `{ user, loading, login, register, logout }`. Auth uses the server-set `HttpOnly` `pl_token` cookie (not `localStorage`). On app start, call `GET /auth/me` to restore the session.
 - `ToastContext`: `showToast(message, type)`.
 - Everything else is local component state. No Redux.
-- Axios instance `api/http.js`: base URL `import.meta.env.VITE_API_URL || '/api'`; request interceptor adds the token; response interceptor on 401 (except login/register calls) clears the token and sends the user to `/login`.
+- Axios instance `api/http.js`: base URL `import.meta.env.VITE_API_URL || '/api'` with `withCredentials: true`; response interceptor on 401 (except login/register/me calls) sends the user to `/login`.
 
 ## Pages and components
 - **Layout/Navbar**: brand, links (Dashboard, Entries, Budget), user name, Logout. Responsive.

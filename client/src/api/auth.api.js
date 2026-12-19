@@ -14,3 +14,8 @@ export async function getMeRequest() {
   const res = await http.get('/auth/me');
   return res.data.data;
 }
+
+export async function logoutRequest() {
+  const res = await http.post('/auth/logout');
+  return res.data.data;
+}

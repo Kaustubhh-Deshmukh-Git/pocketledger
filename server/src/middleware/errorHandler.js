@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import config from '../config/env.js';
 import { ApiError } from '../utils/ApiError.js';
 
@@ -32,7 +33,14 @@ export function errorHandler(err, req, res, _next) {
   }
 
   if (statusCode === 500 && config.nodeEnv !== 'test') {
-    console.error(`[error] ${req.method} ${req.path}:`, err?.message || err);
+    const errorId = crypto.randomUUID().slice(0, 8);
+    if (config.nodeEnv === 'production') {
+      // Avoid logging raw err.message in production in case it contains request data.
+      console.error(`[error ${errorId}] ${req.method} ${req.path}: ${err?.name || 'Error'}`);
+      message = `Internal server error (ref: ${errorId})`;
+    } else {
+      console.error(`[error ${errorId}] ${req.method} ${req.path}:`, err?.message || err);
+    }
   }
 
   const body = { success: false, message };
