@@ -6,6 +6,7 @@ import config from './config/env.js';
 import authRoutes from './routes/auth.routes.js';
 import entryRoutes from './routes/entry.routes.js';
 import budgetRoutes from './routes/budget.routes.js';
+import summaryRoutes from './routes/summary.routes.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
@@ -32,6 +33,7 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/entries', entryRoutes);
 app.use('/api/budget', budgetRoutes);
+app.use('/api/summary', summaryRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
