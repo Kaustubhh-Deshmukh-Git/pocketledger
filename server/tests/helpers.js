@@ -23,3 +23,26 @@ export async function registerUser(overrides = {}) {
     token: res.body?.data?.token,
   };
 }
+
+export async function createEntry(token, overrides = {}) {
+  const payload = {
+    title: overrides.title ?? 'Sample Entry',
+    amount: overrides.amount ?? 100,
+    kind: overrides.kind ?? 'expense',
+    category: overrides.category ?? 'Food',
+    method: overrides.method ?? 'upi',
+    note: overrides.note ?? '',
+    date: overrides.date ?? '2026-12-19',
+  };
+
+  const res = await request(app)
+    .post('/api/entries')
+    .set(authHeader(token))
+    .send(payload);
+
+  return {
+    res,
+    payload,
+    entry: res.body?.data?.entry,
+  };
+}
