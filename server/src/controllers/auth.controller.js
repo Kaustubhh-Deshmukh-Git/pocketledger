@@ -35,3 +35,10 @@ export async function login(req, res) {
     data: { user, token },
   });
 }
+
+export async function getMe(req, res) {
+  res.status(200).json({
+    success: true,
+    data: { user: req.user },
+  });
+}

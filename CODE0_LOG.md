@@ -44,3 +44,11 @@ Keep this honest and specific. Add one entry per meaningful Code0 use (chunks ma
 - **What I verified myself:** Verified all 5 B3 cases against `pocketledger_test`: 201 register (normalized email, token, no password), 409 duplicate, 400 validation `errors[]`, 200 login, identical 401 messages, and `$2` bcrypt hash in DB (note: update with your own manual checks after review).
 - **What I changed or rejected:** Used `.toLowerCase()` instead of `normalizeEmail()` so Gmail dots aren't silently stripped.
 - **Outcome:** Registration and login work end to end; ready for `B4`.
+
+### [5] Auth middleware and /me endpoint (chunk B4, 2026-12-19)
+- **Task:** Add `requireAuth` JWT middleware and protected `GET /api/auth/me`.
+- **Prompt (short):** Implement B4 with Bearer header parsing, token verification, user lookup, and `401 "Not authorized"` on missing/invalid/expired tokens or deleted users.
+- **What the AI produced:** `requireAuth.js` guarding against missing header, wrong scheme, invalid JWT, malformed `sub` ObjectId, and deleted users; `getMe` in `auth.controller.js`; `GET /api/auth/me` in `auth.routes.js`.
+- **What I verified myself:** Verified all 5 cases against `pocketledger_test`: no token (401), valid token (200 without password), tampered token (401), wrong scheme (401), deleted user (401).
+- **What I changed or rejected:** Added explicit `mongoose.isValidObjectId(payload.sub)` check so malformed token subjects return `401` instead of `400 CastError`.
+- **Outcome:** Protected routes are ready for Entry and Budget chunks (`B5`–`B8`).

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { body } from 'express-validator';
-import { register, login } from '../controllers/auth.controller.js';
+import { register, login, getMe } from '../controllers/auth.controller.js';
+import { requireAuth } from '../middleware/requireAuth.js';
 import { validate } from '../middleware/validate.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
@@ -48,5 +49,6 @@ const loginRules = [
 
 router.post('/register', validate(registerRules), asyncHandler(register));
 router.post('/login', validate(loginRules), asyncHandler(login));
+router.get('/me', requireAuth, asyncHandler(getMe));
 
 export default router;
