@@ -32,7 +32,7 @@ export function errorHandler(err, req, res, _next) {
   }
 
   if (statusCode === 500 && config.nodeEnv !== 'test') {
-    console.error(`[error] ${req.method} ${req.originalUrl}:`, err?.message || err);
+    console.error(`[error] ${req.method} ${req.path}:`, err?.message || err);
   }
 
   const body = { success: false, message };

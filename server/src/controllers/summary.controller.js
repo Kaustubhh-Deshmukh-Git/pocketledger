@@ -16,8 +16,10 @@ export async function getSummary(req, res) {
     Entry.find({
       user: req.user._id,
       date: { $gte: trendStart, $lte: end },
-    }).lean(),
-    Budget.findOne({ user: req.user._id }).lean(),
+    })
+      .select('-__v')
+      .lean(),
+    Budget.findOne({ user: req.user._id }).select('-__v').lean(),
   ]);
 
   const summary = buildSummary({ entries, budget, month });

@@ -7,7 +7,7 @@ export async function listEntries(req, res) {
 
   const [total, items] = await Promise.all([
     Entry.countDocuments(filter),
-    Entry.find(filter).sort(sort).skip(skip).limit(limit).lean(),
+    Entry.find(filter).sort(sort).skip(skip).limit(limit).select('-__v').lean(),
   ]);
 
   const pages = Math.max(1, Math.ceil(total / limit));
