@@ -20,3 +20,11 @@ Keep this honest and specific. Add one entry per meaningful Code0 use (chunks ma
 - **What I verified myself:** Cross-checked the flagged items against `docs/sdd/02-ARCHITECTURE.md`, `03-DATA-MODEL.md`, and `04-API.md` (note: update this line after reviewing the final diffs personally).
 - **What I changed or rejected:** Clarified the real contradictions/edge cases in `docs/sdd/02-ARCHITECTURE.md` and `docs/sdd/04-API.md` (`requireAuth` before `validate`, missing file entries, inclusive UTC date bounds, `Salary`/`Freelance` rule in `PUT /api/budget`, `PUT /api/entries/:id` defaults, summary `byCategory`/rounding/`recent` tie-breaker/`month` regex).
 - **Outcome:** Spec documents are internally consistent and ready for backend implementation starting at `B1`.
+
+### [2] Server foundation and error handling (chunk B1, 2026-12-19)
+- **Task:** Build the Express app foundation, MongoDB connection helper, error utilities/middleware, and `server.js` entrypoint.
+- **Prompt (short):** Implement B1 (`env.js`, `db.js`, `ApiError.js`, `asyncHandler.js`, `notFound.js`, `errorHandler.js`, `app.js`, `server.js`) with ESM `.js` imports and no extra routes.
+- **What the AI produced:** 8 files under `server/` separating `app.js` (no `listen`) from `server.js`, loading `.env` relative to `env.js`, freezing config, mapping Mongoose/JWT/`ApiError` errors into the `{ success, message, errors? }` envelope, and redacting internal 500 details in production.
+- **What I verified myself:** Verified live `server.js` connection to Atlas (`host` logged only, no URI), `GET /api/health` 200, `GET /api/nope` 404, all `errorHandler` status mappings, production 500 redaction, and readable failure output with a bad `MONGODB_URI` (note: update with your own manual checks after review).
+- **What I changed or rejected:** Nothing rejected; `server.js` and `app.js` kept cleanly separated for upcoming Supertest suites.
+- **Outcome:** Server foundation works end to end and is ready for `B2`.
