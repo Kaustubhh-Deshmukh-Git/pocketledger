@@ -4,6 +4,7 @@ import cors from 'cors';
 import morgan from 'morgan';
 import config from './config/env.js';
 import authRoutes from './routes/auth.routes.js';
+import entryRoutes from './routes/entry.routes.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
@@ -28,6 +29,7 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/entries', entryRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

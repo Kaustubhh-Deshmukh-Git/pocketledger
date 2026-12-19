@@ -52,3 +52,11 @@ Keep this honest and specific. Add one entry per meaningful Code0 use (chunks ma
 - **What I verified myself:** Verified all 5 cases against `pocketledger_test`: no token (401), valid token (200 without password), tampered token (401), wrong scheme (401), deleted user (401).
 - **What I changed or rejected:** Added explicit `mongoose.isValidObjectId(payload.sub)` check so malformed token subjects return `401` instead of `400 CastError`.
 - **Outcome:** Protected routes are ready for Entry and Budget chunks (`B5`–`B8`).
+
+### [6] Entry model and CRUD endpoints (chunk B5, 2026-12-19)
+- **Task:** Add finance constants, Mongoose `Entry` model with indexes, and user-scoped CRUD endpoints (`POST`, `GET /:id`, `PUT /:id`, `DELETE /:id`).
+- **Prompt (short):** Implement B5 per `docs/sdd/03-DATA-MODEL.md` and `04-API.md`, keeping list endpoint for B6.
+- **What the AI produced:** `finance.js` (`KINDS`, `CATEGORIES`, `EXPENSE_CATEGORIES`, `METHODS`), `Entry.js` (with both compound indexes), `entry.controller.js`, `entry.routes.js` (`router.use(requireAuth)` + `isMongoId` and body validation), mounted at `/api/entries`.
+- **What I verified myself:** Verified create (201), invalid amount (400), invalid category (400), unauthenticated (401), get own (200), bad id (400), update own with omitted `method` resetting to `other` (200), delete own + get after (200 → 404), and user B isolation (404/404/404).
+- **What I changed or rejected:** Returned 404 (never 403) when an entry is missing or belongs to another user so IDs cannot be probed.
+- **Outcome:** Entry CRUD works cleanly with full user isolation; ready for `B6`.
