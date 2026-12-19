@@ -68,3 +68,11 @@ Keep this honest and specific. Add one entry per meaningful Code0 use (chunks ma
 - **What I verified myself:** Ran `npm --prefix server test`: 1 test file, 9/9 tests passed in 5.78s against `pocketledger_test`.
 - **What I changed or rejected:** No app code changes needed; `tests/setup.js` disconnects and clears collections between tests.
 - **Outcome:** Reliable test harness in place; ready for `B11`.
+
+### [8] Budget/summary tests and backend PR review (chunk B12, 2026-12-19)
+- **Task:** Add budget, summary, and pure `summary.service.js` unit tests, then review all files under `server/src/` for isolation, validation, and logging issues.
+- **Prompt (short):** Implement B12 tests from `docs/sdd/06-TESTING.md` with hand-calculated fixture comments, then run a PR review pass over `server/`.
+- **What the AI produced:** `budget.test.js` (4 tests), `summary.test.js` (3 tests), `summaryService.test.js` (5 unit tests), and a query/logging audit across `server/src/`.
+- **What I verified myself:** Ran `npm --prefix server test`: 6 test files passed, **34/34 tests passed** in 30.74s. Verified every `Entry.*` and `Budget.*` query scopes by `user: req.user._id`, zero secrets/bodies logged, and no mass assignment on updates.
+- **What I changed or rejected:** Review caught two minor improvements (`.lean()` returning `__v` on `listEntries` and `summary` entries, and `errorHandler` logging `req.originalUrl` instead of `req.path`). Fixed both in a dedicated `fix(server)` commit before tagging `v0.1.0`.
+- **Outcome:** Part 1 (Backend) complete and tagged `v0.1.0`.
