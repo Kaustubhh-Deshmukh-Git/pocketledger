@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router-dom';
+import ErrorBoundary from './components/ErrorBoundary.jsx';
 import Layout from './components/Layout.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import PublicOnlyRoute from './components/PublicOnlyRoute.jsx';
@@ -11,7 +12,8 @@ import RegisterPage from './pages/RegisterPage.jsx';
 
 export default function App() {
   return (
-    <Routes>
+    <ErrorBoundary>
+      <Routes>
       <Route
         path="/login"
         element={
@@ -40,6 +42,7 @@ export default function App() {
         <Route path="/budget" element={<BudgetPage />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+      </Routes>
+    </ErrorBoundary>
   );
 }
