@@ -1,36 +1,174 @@
 # PocketLedger
 
-> TODO (Q3): one or two sentences on the problem it solves and what the app does.
+People often see their bank balance drop without knowing where the money went, and only notice they overspent after the month ends. **PocketLedger** is a MERN personal finance tracker where users record income and expenses, set an overall monthly budget with optional per-category limits, and monitor totals, category breakdowns, a 6-month trend, and overspend warnings from one dashboard.
 
 ## Features
-> TODO (Q3): list only what is built and working.
+- **Authentication:** Register, log in, log out, and restore sessions via `GET /api/auth/me` using bcrypt-hashed passwords (cost 10) and 7-day JWTs.
+- **Entries CRUD:** Create, view, edit, and delete income/expense entries (`title`, `amount`, `kind`, `category`, `method`, `date`, `note`) with strict per-user isolation (another user's entry returns `404`).
+- **Filtering, search, sorting & pagination:** Filter entries by kind, category, inclusive UTC date range (`from`/`to`), regex-safe case-insensitive search (`q` with 400 ms client debounce), sort (`newest`, `oldest`, `high`, `low`), and paginate (`limit` up to 50).
+- **Budgets & overspend alerts:** Configure one monthly budget and optional per-category expense limits (excluding `Salary` and `Freelance`, no duplicates). Dashboard shows progress bars, amber warnings at ≥ 80%, and red overspend alerts when spent exceeds the limit.
+- **Monthly dashboard:** Month picker (`YYYY-MM`), Income/Expense/Savings summary cards, expense-by-category chart and breakdown, 6-month income-vs-expense trend chart, and 5 most recent entries.
+- **Security & error handling:** `helmet`, CORS restricted to `CLIENT_URL`, `10kb` JSON limit, auth/API rate limiters (skipped in `test`), recursive `$`/`.` operator-key rejection, consistent `{ success, data }` / `{ success, message, errors? }` envelope, `ErrorBoundary`, and consistent loading/empty/error states with Retry.
 
 ## Tech stack
-> TODO (Q3)
+- **Frontend (`client/`):** React 18, Vite 6 (JavaScript, ESM), React Router DOM 6, Axios, Recharts 2, plain CSS
+- **Backend (`server/`):** Node.js 20.19+/22+ (tested on v24.15.0), Express 4 (ESM), Mongoose 8, MongoDB Atlas, JWT (`jsonwebtoken`), `bcryptjs`, `express-validator`, `express-rate-limit`, `helmet`, `cors`, `morgan`, `dotenv`
+- **Testing:** Vitest + Supertest (`server/`), Vitest + React Testing Library + jsdom (`client/`)
 
 ## Architecture
-> TODO (Q3): short explanation plus a Mermaid diagram (request flow, folders).
+The backend separates Express app setup (`server/src/app.js`, no `listen`) from startup (`server/server.js`) so Supertest tests can import `app` directly. Controllers are thin and delegate pure query/summary math to `server/src/services/`. Every `Entry` and `Budget` query is scoped by `req.user._id`.
+
+```mermaid
+flowchart LR
+  UI["React Page (client/src/pages)"] --> API["Axios Client (adds Bearer token)"]
+  API --> MW["Express: helmet, cors, json(10kb), rejectOperatorKeys"]
+  MW --> RL["Rate Limiter (auth / api)"]
+  RL --> RT["Route: requireAuth -> validate(rules)"]
+  RT --> CTRL["Controller"]
+  CTRL --> SVC["Pure Service (entryQuery / summary)"]
+  CTRL --> DB[("MongoDB Atlas (scoped by req.user._id)")]
+  DB --> CTRL
+  CTRL --> ENV["JSON Envelope { success, data } / errorHandler"]
+```
+
+### Repository layout
+```text
+pocketledger/
+  server/
+    server.js
+    vitest.config.js
+    src/
+      app.js
+      config/       (env.js, db.js)
+      constants/    (finance.js)
+      controllers/  (auth, entry, budget, summary)
+      middleware/   (requireAuth, validate, notFound, errorHandler, rateLimiters, rejectOperatorKeys)
+      models/       (User.js, Entry.js, Budget.js)
+      routes/       (auth, entry, budget, summary)
+      services/     (entryQuery.service.js, summary.service.js)
+      utils/        (ApiError.js, asyncHandler.js, token.js)
+    tests/          (setup.js, helpers.js, 6 test files)
+  client/
+    vite.config.js
+    src/
+      api/          (http.js, auth, entries, budget, summary)
+      components/   (Layout, Navbar, ProtectedRoute, PublicOnlyRoute, EntryForm, EntryTable, Filters, Pagination, SummaryCards, CategoryChart, TrendChart, RecentEntries, BudgetUsage, ConfirmDialog, Loader, EmptyState, ErrorState, ErrorBoundary)
+      context/      (AuthContext.jsx, ToastContext.jsx)
+      pages/        (Login, Register, Dashboard, Entries, Budget, NotFound)
+      styles/       (global.css)
+      utils/        (constants.js, format.js, validators.js, getErrorMessage.js)
+      __tests__/    (4 test files)
+  docs/
+    sdd/            (00-INDEX through 08-CODE0-USAGE)
+    screenshots/
+```
 
 ## Setup and installation
-> TODO (Q3): prerequisites, clone, install, environment variables (names only, never real values).
+### Prerequisites
+- Node.js 20.19+ or 22+ (verified on v24.15.0)
+- npm and Git
+- A MongoDB Atlas cluster (or compatible MongoDB instance) with two separate database names (`pocketledger` and `pocketledger_test`)
+
+### Install
+```bash
+git clone https://github.com/Kaustubhh-Deshmukh-Git/pocketledger.git
+cd pocketledger
+npm --prefix server install
+npm --prefix client install
+```
+
+### Environment variables
+Copy the example files (never commit real `.env` files):
+
+- `server/.env` (from `server/.env.example`):
+  - `PORT` — server port (default `5000`)
+  - `NODE_ENV` — `development`, `production`, or `test`
+  - `MONGODB_URI` — MongoDB URI pointing to the main database (e.g., `.../pocketledger`)
+  - `MONGODB_URI_TEST` — MongoDB URI pointing to a **separate** test database (e.g., `.../pocketledger_test`)
+  - `JWT_SECRET` — long random string (generate with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`)
+  - `JWT_EXPIRES_IN` — token lifetime (default `7d`)
+  - `CLIENT_URL` — allowed frontend origin (e.g., `http://localhost:5173`)
+  - `TRUST_PROXY` — optional (`true` when deployed behind a reverse proxy; default off)
+- `client/.env` (optional, from `client/.env.example`):
+  - `VITE_API_URL` — leave blank in development to use the Vite `/api` proxy; set to `<server-url>/api` in production
+
+> **Windows DNS note:** If `mongodb+srv://` fails with `querySrv ECONNREFUSED` because Node reports loopback DNS, use the standard replica-set `mongodb://` URI from Atlas instead.
 
 ## Running the application
-> TODO (Q3): start server, start client, URLs, how to run tests.
+Start the backend and frontend in separate terminals:
+
+```bash
+# Terminal 1 - API server (http://localhost:5000)
+npm --prefix server run dev
+
+# Terminal 2 - React client (http://localhost:5173)
+npm --prefix client run dev
+```
+
+Useful scripts:
+```bash
+# Production build for client
+npm --prefix client run build
+
+# Tests
+npm --prefix server test
+npm --prefix client test
+```
 
 ## Screenshots
-> TODO (Q3): 3-4 images from `docs/screenshots/`.
+> `[CHECK]` Capture and add screenshots to `docs/screenshots/` after running the manual QA checklist (`Q1`):
+- `docs/screenshots/login.png`
+- `docs/screenshots/dashboard-overspend.png`
+- `docs/screenshots/entries-filters.png`
+- `docs/screenshots/budget.png`
+- `docs/screenshots/tests-passing.png`
 
-## AI development experience (Code0)
-> TODO (Q3): how Code0 was used overall, the workflow (spec first, one chunk at a time, review every diff, commit myself).
+## AI development experience
+Development followed a spec-driven, chunk-by-chunk workflow:
+1. Wrote and locked the specification first in `docs/sdd/00-INDEX.md` through `08-CODE0-USAGE.md`.
+2. Executed one small chunk at a time (`S0`–`S1`, `B1`–`B12`, `F0`–`F9`, `Q2`–`Q3`), keeping each chunk as its own commit and tracking progress in `CONTEXT.md`.
+3. Tagged milestones (`v0.1.0` after backend tests & review, `v0.2.0` after frontend tests).
+4. Kept an honest usage log in [`CODE0_LOG.md`](CODE0_LOG.md) and documented verification results and decisions after each chunk.
 
-## Code0 tasks (3-5)
-> TODO (Q3): copy the best entries from `CODE0_LOG.md`, each with: task, how it helped, what I verified, outcome.
+*(Note: verify your personal walkthrough/review notes in `CODE0_LOG.md` before final submission.)*
+
+## Key logged tasks (from `CODE0_LOG.md`)
+1. **Spec understanding & contradiction audit (`S1`):** Flagged 9 spec ambiguities before coding (notably `validate` running before `requireAuth` in `02-ARCHITECTURE.md`, missing file entries, inclusive UTC `to` date bounds, and `Salary`/`Freelance` exclusion in `PUT /api/budget`). Clarified `02-ARCHITECTURE.md` and `04-API.md` before writing server code.
+2. **Auth middleware & isolation (`B4`–`B5`):** Built `requireAuth` with an explicit `mongoose.isValidObjectId(payload.sub)` check so malformed token subjects return `401` rather than `400 CastError`, and returned `404` (never `403`) for another user's entry. Verified live against `pocketledger_test` (including 2-user isolation).
+3. **Vitest test harness & auth suite (`B10`):** Configured sequential Vitest runs against `MONGODB_URI_TEST` with a startup guard that throws if it matches `MONGODB_URI`. All 9 auth tests passed immediately.
+4. **Backend tests & PR review (`B12`):** Added budget, summary, and pure `summary.service.js` unit tests using hand-calculated fixtures (`34/34` server tests passing). Review caught two minor improvements—stripping `__v` from `.lean()` list/summary queries and logging `req.path` instead of `req.originalUrl`—fixed in a separate `fix(server)` commit before tagging `v0.1.0`.
+5. **Security review & dependency audit (`Q2`):** Scanned git history for secrets (none committed), verified zero `dangerouslySetInnerHTML` usages, hardened `LoginPage` post-login redirect validation, and ran `npm audit --omit=dev` (avoiding breaking major bumps and documenting advisories below).
 
 ## Testing
-> TODO (Q3): how to run tests and what they cover (use the real numbers from the test output).
+Run both suites:
+```bash
+npm --prefix server test
+npm --prefix client test
+```
+
+Latest verified test results:
+- **Server (`server/`):** `6` test files passed, **`34` passed (`34` total)**
+  - `auth.test.js` (9): register, duplicate email `409`, weak password/invalid email `400`, login, identical `401` messages, `/me` missing/valid/tampered token
+  - `entries.test.js` (9): create, validation (`amount: 0`, bad category), unauthenticated `401`, get/update/delete own, bad id `400`, cross-user `404` isolation, list filters, regex-safe search, inclusive date range, sorting, pagination, bad limit & `$`-key `400`
+  - `entryQuery.test.js` (4): pure `buildEntryQuery` and `escapeRegex` unit tests
+  - `budget.test.js` (4): default shape without doc creation, upsert same document, duplicate/income category/negative validation, cross-user isolation
+  - `summary.test.js` (3): empty month zeros + 6 trend items, fixed-fixture totals/category breakdown/overspend math, invalid month `400`
+  - `summaryService.test.js` (5): pure UTC `monthRange`, `shiftMonth`, `computeTotals`, `groupExpensesByCategory`, `buildTrend`, `computeBudgetUsage`, `buildSummary`
+- **Client (`client/`):** `4` test files passed, **`10` passed (`10` total)**
+  - `utils.test.js` (3): INR formatting, UTC dates/months, auth validators
+  - `ProtectedRoute.test.jsx` (2): redirect when logged out, render when logged in
+  - `LoginPage.test.jsx` (3): validation errors, server error display, trimmed login submit & redirect
+  - `EntryForm.test.jsx` (2): invalid amount blocked, valid submission payload
 
 ## Known limitations
-> TODO (Q3): see `docs/sdd/01-REQUIREMENTS.md` and add anything new.
+From [`docs/sdd/01-REQUIREMENTS.md`](docs/sdd/01-REQUIREMENTS.md) and `Q2`:
+- Money is stored as a JavaScript `Number` rounded to 2 decimals (not integer paise).
+- Dates are treated as UTC (`YYYY-MM-DD` bounds and `YYYY-MM` summaries).
+- JWT is stored in `localStorage` under `pl_token` (carries XSS risk; mitigated by having zero `dangerouslySetInnerHTML` usages).
+- No refresh tokens, password reset, email verification, multi-currency (INR only), recurring entries, or file uploads.
+- Production `npm audit --omit=dev` flags transitive advisories requiring breaking major upgrades that are intentionally not forced:
+  - `server/`: `mongodb` driver advisories under pinned `mongoose@8` (`npm audit fix --force` jumps to `mongoose@9`).
+  - `client/`: `react-router` advisories under `react-router-dom@6` (`npm audit fix --force` jumps to `react-router-dom@7`; PocketLedger is a client-only SPA with no SSR hydration, and `LoginPage` redirect paths are validated to single-slash relative paths).
 
 ## Specification
 The full spec-driven development documents are in [`docs/sdd`](docs/sdd/00-INDEX.md).
