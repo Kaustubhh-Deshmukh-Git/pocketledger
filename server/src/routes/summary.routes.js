@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { query } from 'express-validator';
-import { getSummary } from '../controllers/summary.controller.js';
+import { getSummary, getSummaryInsights } from '../controllers/summary.controller.js';
 import { MONTH_REGEX } from '../services/summary.service.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { validate } from '../middleware/validate.js';
@@ -19,5 +19,6 @@ const summaryQueryRules = [
 router.use(requireAuth);
 
 router.get('/', validate(summaryQueryRules), asyncHandler(getSummary));
+router.get('/insights', validate(summaryQueryRules), asyncHandler(getSummaryInsights));
 
 export default router;

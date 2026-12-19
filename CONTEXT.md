@@ -52,7 +52,7 @@
 - [ ] Q4 - Final checks, tag v1.0.0, submit
 
 ### Optional (only if ahead of schedule)
-- [ ] E1 - Rule-based insights
+- [x] E1 - Rule-based insights
 - [ ] E2 - Deploy
 
 ## Current chunk

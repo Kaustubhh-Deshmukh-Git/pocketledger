@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getSummary } from '../api/summary.api.js';
+import { getInsights, getSummary } from '../api/summary.api.js';
 import BudgetUsage from '../components/BudgetUsage.jsx';
 import CategoryChart from '../components/CategoryChart.jsx';
 import ErrorState from '../components/ErrorState.jsx';
+import InsightsPanel from '../components/InsightsPanel.jsx';
 import Loader from '../components/Loader.jsx';
 import RecentEntries from '../components/RecentEntries.jsx';
 import SummaryCards from '../components/SummaryCards.jsx';
@@ -13,6 +14,7 @@ import { getErrorMessage } from '../utils/getErrorMessage.js';
 export default function DashboardPage() {
   const [month, setMonth] = useState(getCurrentMonthValue);
   const [summary, setSummary] = useState(null);
+  const [insights, setInsights] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -24,8 +26,12 @@ export default function DashboardPage() {
     setLoading(true);
     setError('');
     try {
-      const data = await getSummary(month);
-      setSummary(data);
+      const [summaryData, insightsData] = await Promise.all([
+        getSummary(month),
+        getInsights(month),
+      ]);
+      setSummary(summaryData);
+      setInsights(insightsData?.insights || []);
     } catch (err) {
       setError(getErrorMessage(err).message);
     } finally {
@@ -74,6 +80,8 @@ export default function DashboardPage() {
           <SummaryCards totals={summary.totals} />
 
           <BudgetUsage budget={summary.budget} />
+
+          <InsightsPanel insights={insights} />
 
           <div className="charts-grid">
             <CategoryChart byCategory={summary.byCategory} />

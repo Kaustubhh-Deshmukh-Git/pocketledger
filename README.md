@@ -8,6 +8,7 @@ People often see their bank balance drop without knowing where the money went, a
 - **Filtering, search, sorting & pagination:** Filter entries by kind, category, inclusive UTC date range (`from`/`to`), regex-safe case-insensitive search (`q` with 400 ms client debounce), sort (`newest`, `oldest`, `high`, `low`), and paginate (`limit` up to 50).
 - **Budgets & overspend alerts:** Configure one monthly budget and optional per-category expense limits (excluding `Salary` and `Freelance`, no duplicates). Dashboard shows progress bars, amber warnings at ≥ 80%, and red overspend alerts when spent exceeds the limit.
 - **Monthly dashboard:** Month picker (`YYYY-MM`), Income/Expense/Savings summary cards, expense-by-category chart and breakdown, 6-month income-vs-expense trend chart, and 5 most recent entries.
+- **Rule-based spending insights:** `GET /api/summary/insights?month=YYYY-MM` generates deterministic `warning`, `info`, and `good` messages (monthly/category overspend, ≥ 80% usage, top category > 40%, negative savings, ≥ 20% savings rate, or empty-month prompt) with no external AI calls.
 - **Security & error handling:** `helmet`, CORS restricted to `CLIENT_URL`, `10kb` JSON limit, auth/API rate limiters (skipped in `test`), recursive `$`/`.` operator-key rejection, consistent `{ success, data }` / `{ success, message, errors? }` envelope, `ErrorBoundary`, and consistent loading/empty/error states with Retry.
 
 ## Tech stack
@@ -45,19 +46,19 @@ pocketledger/
       middleware/   (requireAuth, validate, notFound, errorHandler, rateLimiters, rejectOperatorKeys)
       models/       (User.js, Entry.js, Budget.js)
       routes/       (auth, entry, budget, summary)
-      services/     (entryQuery.service.js, summary.service.js)
+      services/     (entryQuery.service.js, summary.service.js, insights.service.js)
       utils/        (ApiError.js, asyncHandler.js, token.js)
-    tests/          (setup.js, helpers.js, 6 test files)
+    tests/          (setup.js, helpers.js, 7 test files)
   client/
     vite.config.js
     src/
       api/          (http.js, auth, entries, budget, summary)
-      components/   (Layout, Navbar, ProtectedRoute, PublicOnlyRoute, EntryForm, EntryTable, Filters, Pagination, SummaryCards, CategoryChart, TrendChart, RecentEntries, BudgetUsage, ConfirmDialog, Loader, EmptyState, ErrorState, ErrorBoundary)
+      components/   (Layout, Navbar, ProtectedRoute, PublicOnlyRoute, EntryForm, EntryTable, Filters, Pagination, SummaryCards, CategoryChart, TrendChart, RecentEntries, BudgetUsage, InsightsPanel, ConfirmDialog, Loader, EmptyState, ErrorState, ErrorBoundary)
       context/      (AuthContext.jsx, ToastContext.jsx)
       pages/        (Login, Register, Dashboard, Entries, Budget, NotFound)
       styles/       (global.css)
       utils/        (constants.js, format.js, validators.js, getErrorMessage.js)
-      __tests__/    (4 test files)
+      __tests__/    (5 test files)
   docs/
     sdd/            (00-INDEX through 08-CODE0-USAGE)
     screenshots/
@@ -147,18 +148,20 @@ npm --prefix client test
 ```
 
 Latest verified test results:
-- **Server (`server/`):** `6` test files passed, **`34` passed (`34` total)**
+- **Server (`server/`):** `7` test files passed, **`40` passed (`40` total)**
   - `auth.test.js` (9): register, duplicate email `409`, weak password/invalid email `400`, login, identical `401` messages, `/me` missing/valid/tampered token
   - `entries.test.js` (9): create, validation (`amount: 0`, bad category), unauthenticated `401`, get/update/delete own, bad id `400`, cross-user `404` isolation, list filters, regex-safe search, inclusive date range, sorting, pagination, bad limit & `$`-key `400`
   - `entryQuery.test.js` (4): pure `buildEntryQuery` and `escapeRegex` unit tests
   - `budget.test.js` (4): default shape without doc creation, upsert same document, duplicate/income category/negative validation, cross-user isolation
   - `summary.test.js` (3): empty month zeros + 6 trend items, fixed-fixture totals/category breakdown/overspend math, invalid month `400`
   - `summaryService.test.js` (5): pure UTC `monthRange`, `shiftMonth`, `computeTotals`, `groupExpensesByCategory`, `buildTrend`, `computeBudgetUsage`, `buildSummary`
-- **Client (`client/`):** `4` test files passed, **`10` passed (`10` total)**
+  - `insights.test.js` (6): pure `buildInsights` rules (empty, overspend, ≥ 80% warning, ≥ 20% savings, steady state) plus `GET /api/summary/insights` auth & validation
+- **Client (`client/`):** `5` test files passed, **`12` passed (`12` total)**
   - `utils.test.js` (3): INR formatting, UTC dates/months, auth validators
   - `ProtectedRoute.test.jsx` (2): redirect when logged out, render when logged in
   - `LoginPage.test.jsx` (3): validation errors, server error display, trimmed login submit & redirect
   - `EntryForm.test.jsx` (2): invalid amount blocked, valid submission payload
+  - `InsightsPanel.test.jsx` (2): empty render and `warning`/`info`/`good` insight labels
 
 ## Known limitations
 From [`docs/sdd/01-REQUIREMENTS.md`](docs/sdd/01-REQUIREMENTS.md) and `Q2`:
