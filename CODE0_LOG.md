@@ -130,3 +130,9 @@ Keep this honest and specific. Add one entry per meaningful Code0 use (chunks ma
 - **What was built:** `exportCsv.js` + `"Export CSV"` button on `EntriesPage`, `Pagination.jsx` jump form (`noValidate` so out-of-range resets cleanly), `errorHandler.js` 8-char correlation ID logging only `err.name` in production, and zero-dependency `cookies.js` + `POST /api/auth/logout` + `withCredentials` Axios client with zero `localStorage` token storage.
 - **What I verified myself:** Ran `npm --prefix server test` (**8/8 files, 42/42 passed**), `npm --prefix client test` (**9/9 files, 24/24 passed**), and `npm --prefix client run build` (clean).
 - **Outcome:** **66/66 automated tests passing**; both Railway API and Vercel client redeployed and verified live.
+
+### [16] Production bug fix — authLimiter scope & CHIPS partitioned cookie (2026-12-19)
+- **Task:** Fix `"Too many authentication attempts"` (429) hit during browser/Incognito verification after switching to `HttpOnly` cookies.
+- **Root cause:** `authLimiter` (20 req / 15 min) was mounted on the entire `/api/auth` router in `app.js`, so every page load's `GET /api/auth/me` check (and `/logout`) counted against the strict login/register brute-force limit. Additionally, Chrome Incognito blocks unpartitioned cross-site cookies (`vercel.app` -> `railway.app`).
+- **What changed:** Moved `authLimiter` to `POST /api/auth/register` and `POST /api/auth/login` only (`GET /me` and `POST /logout` now use `apiLimiter`, 300 / 15 min). Added `partitioned: true` (CHIPS) to production `pl_token` cookie options in `cookies.js`.
+- **Outcome:** Brute-force protection stays strict on login/register without locking out users refreshing pages; live cookies work even in Chrome Incognito.

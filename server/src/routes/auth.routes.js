@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { body } from 'express-validator';
 import { register, login, logout, getMe } from '../controllers/auth.controller.js';
+import { apiLimiter, authLimiter } from '../middleware/rateLimiters.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { validate } from '../middleware/validate.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
@@ -47,9 +48,9 @@ const loginRules = [
     .withMessage('Password is required'),
 ];
 
-router.post('/register', validate(registerRules), asyncHandler(register));
-router.post('/login', validate(loginRules), asyncHandler(login));
-router.post('/logout', asyncHandler(logout));
-router.get('/me', requireAuth, asyncHandler(getMe));
+router.post('/register', authLimiter, validate(registerRules), asyncHandler(register));
+router.post('/login', authLimiter, validate(loginRules), asyncHandler(login));
+router.post('/logout', apiLimiter, asyncHandler(logout));
+router.get('/me', apiLimiter, requireAuth, asyncHandler(getMe));
 
 export default router;

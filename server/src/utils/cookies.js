@@ -29,7 +29,9 @@ export function getAuthCookieOptions() {
     httpOnly: true,
     secure: isProd,
     // Cross-site Vercel -> Railway deployments require SameSite=None over HTTPS.
+    // Partitioned (CHIPS) allows the cookie to persist even when third-party cookies are blocked (e.g. Chrome Incognito).
     sameSite: isProd ? 'none' : 'lax',
+    ...(isProd ? { partitioned: true } : {}),
     path: '/',
   };
 }
