@@ -60,3 +60,11 @@ Keep this honest and specific. Add one entry per meaningful Code0 use (chunks ma
 - **What I verified myself:** Verified create (201), invalid amount (400), invalid category (400), unauthenticated (401), get own (200), bad id (400), update own with omitted `method` resetting to `other` (200), delete own + get after (200 → 404), and user B isolation (404/404/404).
 - **What I changed or rejected:** Returned 404 (never 403) when an entry is missing or belongs to another user so IDs cannot be probed.
 - **Outcome:** Entry CRUD works cleanly with full user isolation; ready for `B6`.
+
+### [7] Vitest setup and auth test suite (chunk B10, 2026-12-19)
+- **Task:** Configure Vitest against `MONGODB_URI_TEST` and write auth integration tests covering `docs/sdd/06-TESTING.md`.
+- **Prompt (short):** Set up `vitest.config.js`, `tests/setup.js`, `tests/helpers.js`, and `tests/auth.test.js` without changing app code.
+- **What the AI produced:** Sequential Vitest config (`fileParallelism: false`, `NODE_ENV=test`), safety-checked `setup.js` (throws if `MONGODB_URI_TEST` is missing or equals `MONGODB_URI`), `registerUser`/`authHeader` helpers, and 9 auth tests (register, dup email, weak password, invalid email, login, identical 401 messages, `/me` missing/valid/tampered).
+- **What I verified myself:** Ran `npm --prefix server test`: 1 test file, 9/9 tests passed in 5.78s against `pocketledger_test`.
+- **What I changed or rejected:** No app code changes needed; `tests/setup.js` disconnects and clears collections between tests.
+- **Outcome:** Reliable test harness in place; ready for `B11`.

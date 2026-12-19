@@ -29,7 +29,7 @@
 - [x] B7 - Budget endpoints
 - [x] B8 - Monthly summary
 - [x] B9 - Security hardening
-- [ ] B10 - Test setup and auth tests
+- [x] B10 - Test setup and auth tests
 - [ ] B11 - Entry tests
 - [ ] B12 - Budget and summary tests, review, tag v0.1.0
 
@@ -56,7 +56,7 @@
 - [ ] E2 - Deploy
 
 ## Current chunk
-`B10` (update this line when you finish a chunk)
+`B11` (update this line when you finish a chunk)
 
 ## Decisions / deviations
 - (S1) Clarified `docs/sdd/02-ARCHITECTURE.md` (`requireAuth` before `validate`, added missing component/middleware filenames) and `docs/sdd/04-API.md` (UTC inclusive `from`/`to`, `PUT /api/entries/:id` omitted optional defaults, `Salary`/`Freelance` excluded from `PUT /api/budget`, summary edge cases and `month` regex).
