@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { listEntries } from '../api/entries.api.js';
+import { createEntry, deleteEntry, listEntries, updateEntry } from '../api/entries.api.js';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import EntryForm from '../components/EntryForm.jsx';
 import EntryTable from '../components/EntryTable.jsx';
 import ErrorState from '../components/ErrorState.jsx';
 import Filters from '../components/Filters.jsx';
 import Loader from '../components/Loader.jsx';
 import Pagination from '../components/Pagination.jsx';
+import { useToast } from '../context/ToastContext.jsx';
 import { getErrorMessage } from '../utils/getErrorMessage.js';
 
 const DEFAULT_FILTERS = {
@@ -18,21 +21,27 @@ const DEFAULT_FILTERS = {
 };
 
 export default function EntriesPage() {
+  const { showToast } = useToast();
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [page, setPage] = useState(1);
   const [data, setData] = useState({ items: [], page: 1, limit: 10, total: 0, pages: 1 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+  const [formOpen, setFormOpen] = useState(false);
+  const [editingEntry, setEditingEntry] = useState(null);
+  const [pendingDelete, setPendingDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
   useEffect(() => {
     document.title = 'Entries - PocketLedger';
   }, []);
 
-  const fetchEntries = useCallback(async () => {
+  const fetchEntries = useCallback(async (targetPage = page) => {
     setLoading(true);
     setError('');
     try {
-      const result = await listEntries({ ...filters, page, limit: 10 });
+      const result = await listEntries({ ...filters, page: targetPage, limit: 10 });
       setData(result);
     } catch (err) {
       setError(getErrorMessage(err).message);
@@ -42,8 +51,8 @@ export default function EntriesPage() {
   }, [filters, page]);
 
   useEffect(() => {
-    fetchEntries();
-  }, [fetchEntries]);
+    fetchEntries(page);
+  }, [fetchEntries, page]);
 
   const handleFilterChange = useCallback((patch) => {
     setFilters((prev) => ({ ...prev, ...patch }));
@@ -55,10 +64,56 @@ export default function EntriesPage() {
     setPage(1);
   }, []);
 
+  function openCreate() {
+    setEditingEntry(null);
+    setFormOpen(true);
+  }
+
+  function openEdit(entry) {
+    setEditingEntry(entry);
+    setFormOpen(true);
+  }
+
+  async function handleSave(payload) {
+    if (editingEntry) {
+      await updateEntry(editingEntry._id, payload);
+      showToast('Entry updated', 'success');
+    } else {
+      await createEntry(payload);
+      showToast('Entry added', 'success');
+    }
+    setFormOpen(false);
+    setEditingEntry(null);
+    await fetchEntries(page);
+  }
+
+  async function handleConfirmDelete() {
+    if (!pendingDelete) return;
+    setDeleting(true);
+    try {
+      await deleteEntry(pendingDelete._id);
+      showToast('Entry deleted', 'success');
+      const shouldStepBack = data.items.length === 1 && page > 1;
+      setPendingDelete(null);
+      if (shouldStepBack) {
+        setPage(page - 1);
+      } else {
+        await fetchEntries(page);
+      }
+    } catch (err) {
+      showToast(getErrorMessage(err).message, 'error');
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   return (
     <div>
       <div className="page-header">
         <h1>Entries</h1>
+        <button type="button" className="btn btn-primary" onClick={openCreate}>
+          Add entry
+        </button>
       </div>
 
       <Filters filters={filters} onChange={handleFilterChange} onReset={handleReset} />
@@ -67,19 +122,32 @@ export default function EntriesPage() {
         {loading && <Loader label="Loading entries..." />}
 
         {!loading && error && (
-          <ErrorState title="Could not load entries" message={error} onRetry={fetchEntries} />
+          <ErrorState
+            title="Could not load entries"
+            message={error}
+            onRetry={() => fetchEntries(page)}
+          />
         )}
 
         {!loading && !error && data.items.length === 0 && (
           <EmptyState
             title="No entries found"
             description="Try adjusting your filters or add a new entry."
+            action={
+              <button type="button" className="btn btn-primary" onClick={openCreate}>
+                Add entry
+              </button>
+            }
           />
         )}
 
         {!loading && !error && data.items.length > 0 && (
           <>
-            <EntryTable items={data.items} />
+            <EntryTable
+              items={data.items}
+              onEdit={openEdit}
+              onDelete={setPendingDelete}
+            />
             <Pagination
               page={data.page}
               pages={data.pages}
@@ -89,6 +157,27 @@ export default function EntriesPage() {
           </>
         )}
       </section>
+
+      {formOpen && (
+        <EntryForm
+          entry={editingEntry}
+          onSubmit={handleSave}
+          onClose={() => {
+            setFormOpen(false);
+            setEditingEntry(null);
+          }}
+        />
+      )}
+
+      {pendingDelete && (
+        <ConfirmDialog
+          title="Delete entry"
+          message={`Delete "${pendingDelete.title}"? This action cannot be undone.`}
+          busy={deleting}
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setPendingDelete(null)}
+        />
+      )}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { formatCurrency, formatDate } from '../utils/format.js';
 
-export default function EntryTable({ items }) {
+export default function EntryTable({ items, onEdit, onDelete }) {
   return (
     <div className="table-wrap">
       <table className="table">
@@ -35,7 +35,26 @@ export default function EntryTable({ items }) {
                 {entry.kind === 'income' ? '+' : '-'}
                 {formatCurrency(entry.amount)}
               </td>
-              <td className="amount-cell" />
+              <td className="amount-cell">
+                <div className="table-actions">
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    aria-label={`Edit ${entry.title}`}
+                    onClick={() => onEdit(entry)}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-sm"
+                    aria-label={`Delete ${entry.title}`}
+                    onClick={() => onDelete(entry)}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </td>
             </tr>
           ))}
         </tbody>

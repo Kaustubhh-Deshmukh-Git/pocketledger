@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router-dom';
+import { ToastContainer } from '../context/ToastContext.jsx';
 import Navbar from './Navbar.jsx';
 
 export default function Layout() {
@@ -8,6 +9,7 @@ export default function Layout() {
       <main className="container">
         <Outlet />
       </main>
+      <ToastContainer />
     </div>
   );
 }
