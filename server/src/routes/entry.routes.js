@@ -1,7 +1,8 @@
 import { Router } from 'express';
-import { body, param } from 'express-validator';
+import { body, param, query } from 'express-validator';
 import { KINDS, CATEGORIES, METHODS } from '../constants/finance.js';
 import {
+  listEntries,
   createEntry,
   getEntry,
   updateEntry,
@@ -49,8 +50,62 @@ const entryBodyRules = [
     .withMessage('Date must be a valid ISO date'),
 ];
 
+const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+const SORTS = ['newest', 'oldest', 'high', 'low'];
+
+function isValidDateOnly(value) {
+  if (!DATE_ONLY_REGEX.test(value)) return false;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
+const listQueryRules = [
+  query('page')
+    .optional()
+    .isInt({ min: 1 })
+    .withMessage('Page must be an integer >= 1'),
+  query('limit')
+    .optional()
+    .isInt({ min: 1, max: 50 })
+    .withMessage('Limit must be an integer between 1 and 50'),
+  query('kind')
+    .optional()
+    .isIn(KINDS)
+    .withMessage(`Kind must be one of: ${KINDS.join(', ')}`),
+  query('category')
+    .optional()
+    .isIn(CATEGORIES)
+    .withMessage(`Category must be one of: ${CATEGORIES.join(', ')}`),
+  query('q')
+    .optional()
+    .isString()
+    .withMessage('Search query must be a string')
+    .isLength({ max: 100 })
+    .withMessage('Search query must be at most 100 characters'),
+  query('from')
+    .optional()
+    .custom((value) => {
+      if (!isValidDateOnly(value)) throw new Error('from must be a valid YYYY-MM-DD date');
+      return true;
+    }),
+  query('to')
+    .optional()
+    .custom((value, { req }) => {
+      if (!isValidDateOnly(value)) throw new Error('to must be a valid YYYY-MM-DD date');
+      if (req.query.from && isValidDateOnly(req.query.from) && req.query.from > value) {
+        throw new Error('from must be on or before to');
+      }
+      return true;
+    }),
+  query('sort')
+    .optional()
+    .isIn(SORTS)
+    .withMessage(`Sort must be one of: ${SORTS.join(', ')}`),
+];
+
 router.use(requireAuth);
 
+router.get('/', validate(listQueryRules), asyncHandler(listEntries));
 router.post('/', validate(entryBodyRules), asyncHandler(createEntry));
 router.get('/:id', validate(idParamRule), asyncHandler(getEntry));
 router.put('/:id', validate([...idParamRule, ...entryBodyRules]), asyncHandler(updateEntry));

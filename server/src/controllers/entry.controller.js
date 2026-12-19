@@ -1,5 +1,22 @@
 import { Entry } from '../models/Entry.js';
+import { buildEntryQuery } from '../services/entryQuery.service.js';
 import { ApiError } from '../utils/ApiError.js';
+
+export async function listEntries(req, res) {
+  const { filter, sort, skip, limit, page } = buildEntryQuery(req.query, req.user._id);
+
+  const [total, items] = await Promise.all([
+    Entry.countDocuments(filter),
+    Entry.find(filter).sort(sort).skip(skip).limit(limit).lean(),
+  ]);
+
+  const pages = Math.max(1, Math.ceil(total / limit));
+
+  res.status(200).json({
+    success: true,
+    data: { items, page, limit, total, pages },
+  });
+}
 
 export async function createEntry(req, res) {
   const { title, amount, kind, category, method = 'other', note = '', date } = req.body;
