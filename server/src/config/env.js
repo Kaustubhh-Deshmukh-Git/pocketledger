@@ -25,13 +25,22 @@ function parseTrustProxy(value) {
   return Number.isInteger(num) && num >= 0 ? num : value;
 }
 
+const clientUrl = (process.env.CLIENT_URL || 'http://localhost:5173').trim();
+
+if (clientUrl === '*') {
+  throw new Error('CLIENT_URL must not be a wildcard (*)');
+}
+if (nodeEnv === 'production' && !/^https?:\/\/[^/\s]+$/.test(clientUrl)) {
+  throw new Error('CLIENT_URL must be an explicit http(s) origin in production');
+}
+
 const config = Object.freeze({
   port: Number(process.env.PORT) || 5000,
   nodeEnv,
   mongoUri,
   jwtSecret,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
-  clientUrl: process.env.CLIENT_URL || 'http://localhost:5173',
+  clientUrl,
   trustProxy: parseTrustProxy(process.env.TRUST_PROXY),
 });
 

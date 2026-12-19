@@ -148,19 +148,17 @@ npm --prefix client test
 
 ## AI development experience
 Development followed a spec-driven, chunk-by-chunk workflow:
-1. Wrote and locked the specification first in `docs/sdd/00-INDEX.md` through `08-CODE0-USAGE.md`.
-2. Executed one small chunk at a time (`S0`–`S1`, `B1`–`B12`, `F0`–`F9`, `Q2`–`Q3`), keeping each chunk as its own commit and tracking progress in `CONTEXT.md`.
-3. Tagged milestones (`v0.1.0` after backend tests & review, `v0.2.0` after frontend tests).
-4. Kept an honest usage log in [`CODE0_LOG.md`](CODE0_LOG.md) and documented verification results and decisions after each chunk.
-
-*(Note: verify your personal walkthrough/review notes in `CODE0_LOG.md` before final submission.)*
+1. Locked the specification first in `docs/sdd/00-INDEX.md` through `08-CODE0-USAGE.md`.
+2. Built and tested one small chunk at a time (`S0`–`S1`, `B1`–`B12`, `F0`–`F9`, `Q1`–`Q4`, `E1`–`E2`) with Antigravity AI coding assistance, keeping each chunk as its own commit and tracking progress in `CONTEXT.md`.
+3. Tagged milestones (`v0.1.0` after backend tests & review, `v0.2.0` after frontend tests, `v1.0.0` after final QA).
+4. Ran dedicated **CodeZero AI IDE (Code0)** review sessions across architecture, PR review, and security review—fact-checking every finding against the source code, fixing real issues, rejecting false positives, and recording everything honestly in [`CODE0_LOG.md`](CODE0_LOG.md).
 
 ## Key logged tasks (from `CODE0_LOG.md`)
-1. **Spec understanding & contradiction audit (`S1`):** Flagged 9 spec ambiguities before coding (notably `validate` running before `requireAuth` in `02-ARCHITECTURE.md`, missing file entries, inclusive UTC `to` date bounds, and `Salary`/`Freelance` exclusion in `PUT /api/budget`). Clarified `02-ARCHITECTURE.md` and `04-API.md` before writing server code.
-2. **Auth middleware & isolation (`B4`–`B5`):** Built `requireAuth` with an explicit `mongoose.isValidObjectId(payload.sub)` check so malformed token subjects return `401` rather than `400 CastError`, and returned `404` (never `403`) for another user's entry. Verified live against `pocketledger_test` (including 2-user isolation).
-3. **Vitest test harness & auth suite (`B10`):** Configured sequential Vitest runs against `MONGODB_URI_TEST` with a startup guard that throws if it matches `MONGODB_URI`. All 9 auth tests passed immediately.
-4. **Backend tests & PR review (`B12`):** Added budget, summary, and pure `summary.service.js` unit tests using hand-calculated fixtures (`34/34` server tests passing). Review caught two minor improvements—stripping `__v` from `.lean()` list/summary queries and logging `req.path` instead of `req.originalUrl`—fixed in a separate `fix(server)` commit before tagging `v0.1.0`.
-5. **Security review & dependency audit (`Q2`):** Scanned git history for secrets (none committed), verified zero `dangerouslySetInnerHTML` usages, hardened `LoginPage` post-login redirect validation, and ran `npm audit --omit=dev` (avoiding breaking major bumps and documenting advisories below).
+1. **Spec understanding & contradiction audit (`S1`):** Flagged 9 spec ambiguities before coding (notably `validate` running before `requireAuth` in `02-ARCHITECTURE.md`, inclusive UTC `to` date bounds, and `Salary`/`Freelance` exclusion in `PUT /api/budget`). Clarified `02-ARCHITECTURE.md` and `04-API.md` before writing server code.
+2. **Backend tests & PR review (`B10`–`B12`):** Configured sequential Vitest runs against `MONGODB_URI_TEST` with a startup safety guard, wrote fixed-fixture tests (`40/40` server tests passing including `E1`), and fixed two review items (`__v` stripped on `.lean()` lists/summary, `req.path` logged on 500s).
+3. **Code0 Architecture Check (`[11]`):** Code0 caught 2 real doc ambiguities in `02-ARCHITECTURE.md` (`morgan` dev-only and dual rate limiters), which were updated. Rejected 3 Code0 inaccuracies (false alarm on `summary` user scoping, mislabeling `listEntries` as a service, and saying indexes enforce authorization).
+4. **Code0 PR Reviewer pass (`[12]`):** Verdict "Ready to merge" with zero blockers. Rejected its `BudgetUsage` negative-display finding (`"-₹500"`) after verifying `BudgetUsage.jsx:28` already uses `Math.abs(budget.remaining)`.
+5. **Code0 Security Reviewer pass (`[13]`):** Added startup validation in `server/src/config/env.js` rejecting wildcard `CLIENT_URL=*` and requiring an explicit `http(s)` origin in production. Verified `helmet()` v9 already sends a default `Content-Security-Policy` header (correcting that finding) and documented accepted stateless-JWT / `localStorage` trade-offs below.
 
 ## Testing
 Run both suites:
