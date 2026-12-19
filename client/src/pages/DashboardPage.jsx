@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getSummary } from '../api/summary.api.js';
+import BudgetUsage from '../components/BudgetUsage.jsx';
 import CategoryChart from '../components/CategoryChart.jsx';
 import ErrorState from '../components/ErrorState.jsx';
 import Loader from '../components/Loader.jsx';
@@ -72,12 +73,7 @@ export default function DashboardPage() {
         <>
           <SummaryCards totals={summary.totals} />
 
-          <section className="card" style={{ marginBottom: 16 }}>
-            <h2>Budget usage</h2>
-            <p className="muted" style={{ marginBottom: 0 }}>
-              Budget progress and overspend alerts are configured on the Budget page.
-            </p>
-          </section>
+          <BudgetUsage budget={summary.budget} />
 
           <div className="charts-grid">
             <CategoryChart byCategory={summary.byCategory} />
