@@ -13,4 +13,10 @@ Keep this honest and specific. Add one entry per meaningful Code0 use (chunks ma
 
 ---
 
-(Add entries below. Delete this line when the first one is added.)
+### [1] Understanding the spec and finding ambiguities (chunk S1, 2026-12-19)
+- **Task:** Read-only understanding pass over `CODE0.md`, `CONTEXT.md`, `PROMPTS.md`, and `docs/sdd/00-INDEX.md` through `04-API.md` before writing code.
+- **Prompt (short):** Summarize architecture/data model/API envelope in 10 bullets, list chunk build order, and flag any ambiguities or contradictions with file names.
+- **What the AI produced:** A 10-bullet summary, full build order (`S0`–`Q4` + `E1`–`E2`), and 9 concrete spec ambiguities/gaps (middleware order `validate` vs `requireAuth`, missing files in `02-ARCHITECTURE.md`, `to` UTC end-of-day boundary, `Salary`/`Freelance` exclusion in `04-API.md`, summary rounding and `recent` tie-breaker, `PUT /api/entries/:id` optional field behavior, `month` regex bounds, auth `user` fields, and `TRUST_PROXY`).
+- **What I verified myself:** Cross-checked the flagged items against `docs/sdd/02-ARCHITECTURE.md`, `03-DATA-MODEL.md`, and `04-API.md` (note: update this line after reviewing the final diffs personally).
+- **What I changed or rejected:** Clarified the real contradictions/edge cases in `docs/sdd/02-ARCHITECTURE.md` and `docs/sdd/04-API.md` (`requireAuth` before `validate`, missing file entries, inclusive UTC date bounds, `Salary`/`Freelance` rule in `PUT /api/budget`, `PUT /api/entries/:id` defaults, summary `byCategory`/rounding/`recent` tie-breaker/`month` regex).
+- **Outcome:** Spec documents are internally consistent and ready for backend implementation starting at `B1`.

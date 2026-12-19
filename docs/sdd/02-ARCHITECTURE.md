@@ -18,7 +18,7 @@ pocketledger/
       config/env.js, db.js
       constants/finance.js     # KINDS, CATEGORIES, METHODS
       models/User.js, Entry.js, Budget.js
-      middleware/requireAuth.js, validate.js, notFound.js, errorHandler.js, rateLimiters.js
+      middleware/requireAuth.js, validate.js, notFound.js, errorHandler.js, rateLimiters.js, rejectOperatorKeys.js
       routes/auth.routes.js, entry.routes.js, budget.routes.js, summary.routes.js
       controllers/auth.controller.js, entry.controller.js, budget.controller.js, summary.controller.js
       services/entryQuery.service.js, summary.service.js
@@ -28,7 +28,7 @@ pocketledger/
     src/
       api/http.js, auth.api.js, entries.api.js, budget.api.js, summary.api.js
       context/AuthContext.jsx, ToastContext.jsx
-      components/ (Layout, Navbar, ProtectedRoute, EntryForm, EntryTable, Filters, Pagination, SummaryCards, CategoryChart, TrendChart, BudgetUsage, ConfirmDialog, Loader, EmptyState)
+      components/ (Layout, Navbar, ProtectedRoute, PublicOnlyRoute, EntryForm, EntryTable, Filters, Pagination, SummaryCards, CategoryChart, TrendChart, RecentEntries, BudgetUsage, ConfirmDialog, Loader, EmptyState, ErrorState, ErrorBoundary)
       pages/ LoginPage, RegisterPage, DashboardPage, EntriesPage, BudgetPage, NotFoundPage
       utils/format.js, constants.js
   docs/sdd/  docs/screenshots/
@@ -39,7 +39,7 @@ pocketledger/
 React page -> api/*.js (axios, adds Bearer token)
   -> Express app: helmet, cors, json(10kb), morgan
   -> rate limiter (auth routes)
-  -> route -> validate(rules) -> requireAuth -> controller
+  -> route -> requireAuth -> validate(rules) -> controller
   -> service (pure logic) / Mongoose model (always filtered by req.user.id)
   -> { success, data } or errorHandler -> { success:false, message, errors? }
 ```

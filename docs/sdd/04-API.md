@@ -35,7 +35,7 @@ Token payload `{ sub: <userId> }`, expiry from `JWT_EXPIRES_IN` (7d).
 |---|---|
 | `POST /api/entries` | body per Entry model; `201 { entry }` |
 | `GET /api/entries/:id` | 400 invalid id, 404 not found/not yours |
-| `PUT /api/entries/:id` | full update with same rules as create; `200 { entry }` |
+| `PUT /api/entries/:id` | full update with same rules as create (omitted `method` resets to `other`, omitted `note` resets to `""`); `200 { entry }` |
 | `DELETE /api/entries/:id` | `200 { id }` |
 | `GET /api/entries` | list, see below |
 
@@ -47,7 +47,7 @@ Token payload `{ sub: <userId> }`, expiry from `JWT_EXPIRES_IN` (7d).
 | kind | income \| expense | all |
 | category | one of CATEGORIES | all |
 | q | text, max 100, matched (case-insensitive, regex-escaped) against title and note | none |
-| from, to | `YYYY-MM-DD`, inclusive, from <= to | none |
+| from, to | `YYYY-MM-DD`, inclusive in UTC (`from` `00:00:00.000Z` to `to` `23:59:59.999Z`), from <= to | none |
 | sort | `newest` \| `oldest` \| `high` \| `low` | `newest` |
 
 Response: `{ items: [Entry], page, limit, total, pages }`. `pages = max(1, ceil(total / limit))`.
@@ -57,10 +57,10 @@ Any invalid param -> 400 with `errors`.
 | Endpoint | Behaviour |
 |---|---|
 | `GET /api/budget` | `200 { budget }`; if none exists returns `{ monthlyLimit: 0, categoryLimits: [] }` (does not create) |
-| `PUT /api/budget` | body `{ monthlyLimit, categoryLimits }`; upsert; 400 on duplicate category, negative limit or invalid category |
+| `PUT /api/budget` | body `{ monthlyLimit, categoryLimits }`; upsert; 400 on duplicate category, negative limit, `Salary`/`Freelance`, or invalid category |
 
 ## Summary (protected)
-`GET /api/summary?month=YYYY-MM` (default: current UTC month; invalid format -> 400)
+`GET /api/summary?month=YYYY-MM` (default: current UTC month; must match `^\d{4}-(0[1-9]|1[0-2])$`, invalid -> 400)
 
 ```json
 {
@@ -78,12 +78,13 @@ Any invalid param -> 400 with `errors`.
 ```
 Rules:
 - `savings = income - expense`.
-- `byCategory` counts **expenses only**, sorted by total desc; `percent` = share of total expense, 1 decimal.
+- `byCategory` counts **expenses only**, sorted by total desc; `percent` = share of total expense, 1 decimal (`[]` when total expense is `0`).
 - `trend` has exactly 6 items, oldest first, ending with the requested month (zeros when empty).
+- `recent` is sorted by `{ date: -1, createdAt: -1 }`.
 - `spent` = total expense of the month. `remaining = monthlyLimit - spent` (may be negative).
 - `usedPercent = monthlyLimit > 0 ? round(spent / monthlyLimit * 100) : 0`. `overspent = monthlyLimit > 0 && spent > monthlyLimit`.
 - `hasBudget = monthlyLimit > 0 || categoryLimits.length > 0`.
-- Per-category `spent` = that category's expense total in the month.
+- Per-category `spent` = that category's expense total in the month; `usedPercent` uses `Math.round(spent / limit * 100)`; `overspent = spent > limit`.
 - Amounts rounded to 2 decimals.
 
 ## Optional (E1) `GET /api/summary/insights?month=YYYY-MM`
