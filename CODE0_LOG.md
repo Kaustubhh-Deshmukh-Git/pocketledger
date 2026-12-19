@@ -28,3 +28,11 @@ Keep this honest and specific. Add one entry per meaningful Code0 use (chunks ma
 - **What I verified myself:** Verified live `server.js` connection to Atlas (`host` logged only, no URI), `GET /api/health` 200, `GET /api/nope` 404, all `errorHandler` status mappings, production 500 redaction, and readable failure output with a bad `MONGODB_URI` (note: update with your own manual checks after review).
 - **What I changed or rejected:** Nothing rejected; `server.js` and `app.js` kept cleanly separated for upcoming Supertest suites.
 - **Outcome:** Server foundation works end to end and is ready for `B2`.
+
+### [3] User model and JWT utilities (chunk B2, 2026-12-19)
+- **Task:** Create the Mongoose `User` model and JWT `signToken`/`verifyToken` utilities.
+- **Prompt (short):** Implement B2 (`server/src/models/User.js`, `server/src/utils/token.js`) per `docs/sdd/03-DATA-MODEL.md` with no routes yet.
+- **What the AI produced:** `User.js` with `select: false` password, cost-10 bcrypt hashing in an async `pre('save')` hook guarded by `isModified('password')`, `matchesPassword(plain)`, and `toJSON` stripping `password`/`__v`; `token.js` signing `{ sub: String(userId) }` with configured secret/expiry.
+- **What I verified myself:** Verified JWT round-trip, tampered token rejection (`JsonWebTokenError`), email lowercasing, name trimming, `select: false`, `toJSON` redaction, and `matchesPassword` true/false (note: update with your own manual checks after review).
+- **What I changed or rejected:** Nothing rejected; clean alignment with `03-DATA-MODEL.md`.
+- **Outcome:** Auth primitives ready for `B3`.
