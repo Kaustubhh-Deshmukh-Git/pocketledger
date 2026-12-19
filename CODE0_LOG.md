@@ -84,3 +84,11 @@ Keep this honest and specific. Add one entry per meaningful Code0 use (chunks ma
 - **What I verified myself:** Ran `git ls-files`, `git log -p` secret scan, `npm --prefix server audit --omit=dev` (2 critical transitive advisories on `mongodb` requiring breaking `mongoose@9`), and `npm --prefix client audit --omit=dev` (1 moderate, 1 high on `react-router` requiring breaking `react-router-dom@7`).
 - **What I changed or rejected:** Hardened `LoginPage.jsx` redirect target validation (`startsWith('/') && !startsWith('//') && !includes('\\')`). Rejected `npm audit fix --force` to avoid breaking pinned `mongoose@8` and `react-router-dom@6`; documented both advisories and JWT-in-`localStorage` tradeoff in `README.md`.
 - **Outcome:** No secrets committed, all auth/isolation controls verified, and accepted risks transparently documented.
+
+### [10] Final QA, screenshot cleanup, and v1.0.0 release (chunks Q1 & Q4, 2026-12-19)
+- **Task:** Verify populated UI flows/screenshots, remove duplicate raw screenshot files, rotate local secrets, re-run full server/client suites and production build, confirm public GitHub repo and README image links, and tag `v1.0.0`.
+- **Prompt (short):** Complete remaining chunks (`Q1`, `Q4`) and prepare final release `v1.0.0`.
+- **What the AI produced:** Seeded 23 realistic entries (Jul–Dec 2026) and an overspent budget (`₹38,650 / ₹35,000`), verified populated dashboard/insights/entries/pagination/budget screenshots and real terminal test screenshot, deleted raw `Screenshot (*).png` duplicates (excluding `Screenshot (390).png` which showed a random hex string), rotated local `JWT_SECRET`, and updated `server/.env` with the rotated Atlas password.
+- **What I verified myself:** Verified GitHub repo is `PUBLIC`, `HEAD` tracks only `.env.example` files, all 8 `README.md` image links are tracked, server tests pass (`7/7` files, `40/40`), client tests pass (`5/5` files, `12/12`), and `vite build` succeeds cleanly.
+- **What I changed or rejected:** Excluded `Screenshot (390).png` from git and replaced the generated `tests-passing.png` with the real IDE terminal capture (`Screenshot (391).png`) so all screenshots are authentic.
+- **Outcome:** Repository tagged `v1.0.0` and ready to submit by email (optional `E2` cloud deployment remains manual).

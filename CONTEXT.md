@@ -46,17 +46,17 @@
 - [x] F9 - Frontend tests, tag v0.2.0
 
 ### Part 3 - Finish
-- [ ] Q1 - Integration QA and bug hunt
+- [x] Q1 - Integration QA and bug hunt
 - [x] Q2 - Security review and fixes
 - [x] Q3 - README, screenshots, Code0 section
-- [ ] Q4 - Final checks, tag v1.0.0, submit
+- [x] Q4 - Final checks, tag v1.0.0, submit
 
 ### Optional (only if ahead of schedule)
 - [x] E1 - Rule-based insights
 - [ ] E2 - Deploy
 
 ## Current chunk
-`Q3` (update this line when you finish a chunk)
+`Complete (v1.0.0)` (optional `E2` deploy left manual)
 
 ## Decisions / deviations
 - (Q3) Embedded populated screenshots (`login.png`, `register.png`, `dashboard-overspend.png`, `dashboard-charts.png`, `entries.png`, `entries-pagination.png`, `budget.png`, `tests-passing.png`) in `README.md`; all `[CHECK]` markers removed.
