@@ -25,7 +25,7 @@ The backend separates Express app setup (`server/src/app.js`, no `listen`) from 
 
 ```mermaid
 flowchart LR
-  UI["React Page (client/src/pages)"] --> API["Axios Client (adds Bearer token)"]
+  UI["React Page (client/src/pages)"] --> API["Axios Client (withCredentials HttpOnly cookie)"]
   API --> MW["Express: helmet, cors, json(10kb), rejectOperatorKeys"]
   MW --> RL["Rate Limiter (auth / api)"]
   RL --> RT["Route: requireAuth -> validate(rules)"]
@@ -51,8 +51,8 @@ pocketledger/
       models/       (User.js, Entry.js, Budget.js)
       routes/       (auth, entry, budget, summary)
       services/     (entryQuery.service.js, summary.service.js, insights.service.js)
-      utils/        (ApiError.js, asyncHandler.js, token.js)
-    tests/          (setup.js, helpers.js, 7 test files)
+      utils/        (ApiError.js, asyncHandler.js, token.js, cookies.js)
+    tests/          (setup.js, helpers.js, 8 test files)
   client/
     vite.config.js
     src/
@@ -61,7 +61,7 @@ pocketledger/
       context/      (AuthContext.jsx, ToastContext.jsx)
       pages/        (Login, Register, Dashboard, Entries, Budget, NotFound)
       styles/       (global.css)
-      utils/        (constants.js, format.js, validators.js, getErrorMessage.js)
+      utils/        (constants.js, format.js, validators.js, getErrorMessage.js, exportCsv.js)
       __tests__/    (7 test files)
   docs/
     sdd/            (00-INDEX through 08-CODE0-USAGE)
@@ -167,8 +167,9 @@ Development followed a spec-driven, chunk-by-chunk workflow:
 2. **Backend tests & PR review (`B10`–`B12`):** Configured sequential Vitest runs against `MONGODB_URI_TEST` with a startup safety guard, wrote fixed-fixture tests (`40/40` server tests passing including `E1`), and fixed two review items (`__v` stripped on `.lean()` lists/summary, `req.path` logged on 500s).
 3. **Code0 Architecture Check (`[11]`):** Code0 caught 2 real doc ambiguities in `02-ARCHITECTURE.md` (`morgan` dev-only and dual rate limiters), which were updated. Rejected 3 Code0 inaccuracies (false alarm on `summary` user scoping, mislabeling `listEntries` as a service, and saying indexes enforce authorization).
 4. **Code0 PR Reviewer pass (`[12]`):** Verdict "Ready to merge" with zero blockers. Rejected its `BudgetUsage` negative-display finding (`"-₹500"`) after verifying `BudgetUsage.jsx:28` already uses `Math.abs(budget.remaining)`.
-5. **Code0 Security Reviewer pass (`[13]`):** Added startup validation in `server/src/config/env.js` rejecting wildcard `CLIENT_URL=*` and requiring an explicit `http(s)` origin in production. Verified `helmet()` v9 already sends a default `Content-Security-Policy` header (correcting that finding) and documented accepted stateless-JWT / `localStorage` trade-offs below.
-6. **Code0 Planned Mode Test Writer (`[14]`):** Code0 drafted `BudgetUsage.test.jsx` and `Filters.test.jsx` on branch `code0/budget-usage-filters-tests` (initial run had 6/19 failures due to missing `hasBudget: true`, invalid ARIA roles, `selectOption` typo, and fake-timer deadlocks). Fixed all 8 issues in the tests without touching app code; `19/19` client tests now pass.
+5. **Code0 Security Reviewer pass (`[13]`):** Added startup validation in `server/src/config/env.js` rejecting wildcard `CLIENT_URL=*` and requiring an explicit `http(s)` origin in production. Verified `helmet()` v9 already sends a default `Content-Security-Policy` header (correcting that finding), and later implemented the remaining follow-ups (`HttpOnly` cookies, production 500 correlation IDs, CSV export, pagination jump) in `[15]`–`[16]`.
+6. **Code0 Planned Mode Test Writer (`[14]`):** Code0 drafted `BudgetUsage.test.jsx` and `Filters.test.jsx` on branch `code0/budget-usage-filters-tests` (initial run had 6/19 failures due to missing `hasBudget: true`, invalid ARIA roles, `selectOption` typo, and fake-timer deadlocks). Fixed all 8 issues in the tests without touching app code; `19/19` client tests passed on merge (`24/24` after `exportCsv` and `Pagination` tests in `[15]`).
+7. **Production bug fix (`[16]`):** Browser/Incognito QA caught `429` errors from `authLimiter` wrapping `GET /api/auth/me` and `/logout`. Scoped `authLimiter` (20/15 min) strictly to `/login` and `/register`, moved `/me` and `/logout` to `apiLimiter` (300/15 min), and added `Partitioned` (CHIPS) to the production cookie so Chrome Incognito persists sessions cleanly.
 
 ## Testing
 Run both suites:
@@ -202,7 +203,7 @@ Latest verified test results:
 From [`docs/sdd/01-REQUIREMENTS.md`](docs/sdd/01-REQUIREMENTS.md) and `Q2`:
 - Money is stored as a JavaScript `Number` rounded to 2 decimals (not integer paise).
 - Dates are treated as UTC (`YYYY-MM-DD` bounds and `YYYY-MM` summaries).
-- JWT auth uses an `HttpOnly` cookie (`pl_token`, `SameSite=None; Secure` in production for cross-site Vercel → Railway requests); browsers that strictly block third-party cookies across separate origins may require hosting both under a shared custom domain.
+- JWT auth uses an `HttpOnly` cookie (`pl_token`, `SameSite=None; Secure; Partitioned` in production for cross-site Vercel → Railway requests, including CHIPS support in Chrome Incognito); browsers that block even partitioned third-party cookies across separate origins may require hosting both under a shared custom domain.
 - No refresh tokens, server-side revocation list, password reset, email verification, multi-currency (INR only), recurring entries, or file uploads.
 - Production `npm audit --omit=dev` flags transitive advisories requiring breaking major upgrades that are intentionally not forced:
   - `server/`: `mongodb` driver advisories under pinned `mongoose@8` (`npm audit fix --force` jumps to `mongoose@9`).
