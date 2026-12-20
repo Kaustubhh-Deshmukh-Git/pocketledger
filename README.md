@@ -62,7 +62,7 @@ pocketledger/
       pages/        (Login, Register, Dashboard, Entries, Budget, NotFound)
       styles/       (global.css)
       utils/        (constants.js, format.js, validators.js, getErrorMessage.js, exportCsv.js)
-      __tests__/    (7 test files)
+      __tests__/    (9 test files)
   docs/
     sdd/            (00-INDEX through 08-CODE0-USAGE)
     screenshots/

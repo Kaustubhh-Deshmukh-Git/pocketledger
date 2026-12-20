@@ -92,6 +92,8 @@ Rules:
 `200 { insights: [ { type: "warning"|"info"|"good", message } ] }` built from rules only (see PROMPTS E1).
 
 ## Security rules
-- Rate limits: `/api/auth/*` 20 requests / 15 min / IP; all other `/api/*` 300 / 15 min / IP. Skipped when `NODE_ENV=test`.
+- Rate limits: `/api/auth/login` and `/api/auth/register` 20 requests / 15 min / IP (`authLimiter`); all other `/api/*` routes including `/api/auth/me` and `/api/auth/logout` 300 / 15 min / IP (`apiLimiter`). Skipped when `NODE_ENV=test`.
+- Auth cookie (`pl_token`) is `HttpOnly`, `Secure`, `SameSite=None`, and `Partitioned` (CHIPS) in production; `CLIENT_URL` must be an explicit `http(s)` origin (never `*`).
 - Reject request bodies and query objects that contain keys starting with `$` or containing `.` (NoSQL operator injection) with 400.
+- Production 500 errors log only the error name and an 8-char correlation `ref` ID (never raw `err.message`).
 - Body size limit 10kb.

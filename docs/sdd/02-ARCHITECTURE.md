@@ -22,7 +22,7 @@ pocketledger/
       routes/auth.routes.js, entry.routes.js, budget.routes.js, summary.routes.js
       controllers/auth.controller.js, entry.controller.js, budget.controller.js, summary.controller.js
       services/entryQuery.service.js, summary.service.js, insights.service.js
-      utils/ApiError.js, asyncHandler.js, token.js
+      utils/ApiError.js, asyncHandler.js, token.js, cookies.js
     tests/
   client/
     src/
@@ -30,15 +30,15 @@ pocketledger/
       context/AuthContext.jsx, ToastContext.jsx
       components/ (Layout, Navbar, ProtectedRoute, PublicOnlyRoute, EntryForm, EntryTable, Filters, Pagination, SummaryCards, CategoryChart, TrendChart, RecentEntries, BudgetUsage, InsightsPanel, ConfirmDialog, Loader, EmptyState, ErrorState, ErrorBoundary)
       pages/ LoginPage, RegisterPage, DashboardPage, EntriesPage, BudgetPage, NotFoundPage
-      utils/format.js, constants.js
+      utils/format.js, constants.js, validators.js, getErrorMessage.js, exportCsv.js
   docs/sdd/  docs/screenshots/
 ```
 
 ## Request flow
 ```
-React page -> api/*.js (axios, adds Bearer token)
-  -> Express app: helmet, cors, json(10kb), rejectOperatorKeys, morgan (dev only)
-  -> rate limiter (authLimiter on /api/auth, apiLimiter on other /api/* routes)
+React page -> api/*.js (axios, withCredentials HttpOnly cookie)
+  -> Express app: helmet, cors(credentials: true), json(10kb), rejectOperatorKeys, morgan (dev only)
+  -> rate limiter (authLimiter on /api/auth/login & /register, apiLimiter on all other /api/* routes)
   -> route -> requireAuth -> validate(rules) -> controller
   -> service (pure logic) / Mongoose model (controllers filter by req.user._id)
   -> { success, data } or errorHandler -> { success:false, message, errors? }
